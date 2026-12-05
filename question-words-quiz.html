@@ -1578,16 +1578,16 @@ const stages = [
       { type: "pick", prompt: "בן כמה אחיך?", answer: "How old is your brother?", options: ["How old is your brother?", "How many is your brother?", "What old is your brother?", "How old your brother is?"], why: "על גיל שואלים How old." },
       { type: "pick", prompt: "מה אתה אוכל לארוחת בוקר?", answer: "What do you eat for breakfast?", options: ["What do you eat for breakfast?", "Who do you eat for breakfast?", "What are you eat for breakfast?", "What you eat for breakfast?"], why: "\"מה\" על דבר — What. עם פועל פעולה צריך do." },
       { type: "pick", prompt: "כמה זמן לוקחת הנסיעה?", answer: "How long does the trip take?", options: ["How long does the trip take?", "How much does the trip take?", "When does the trip take?", "How long the trip takes?"], why: "על משך זמן שואלים How long." },
-      { type: "translate", direction: "toEnglish", prompt: "מה אתה עושה עכשיו?", answers: ["what are you doing now"], display: "What are you doing now?" },
-      { type: "translate", direction: "toEnglish", prompt: "איפה השירותים?", answers: ["where is the bathroom", "where's the bathroom"], display: "Where is the bathroom?" },
-      { type: "translate", direction: "toEnglish", prompt: "כמה זה עולה?", answers: ["how much is this"], display: "How much is this?" },
-      { type: "translate", direction: "toEnglish", prompt: "מתי אתה חוזר הביתה?", answers: ["when are you coming home"], display: "When are you coming home?" },
-      { type: "translate", direction: "toEnglish", prompt: "של מי המפתחות האלה?", answers: ["whose keys are these"], display: "Whose keys are these?" },
       { type: "translate", direction: "toHebrew", prompt: "Why is he crying?", answers: ["למה הוא בוכה"], display: "למה הוא בוכה?" },
       { type: "translate", direction: "toHebrew", prompt: "Which way should I go?", answers: ["לאיזה כיוון עלי ללכת", "לאיזה כיוון אני צריך ללכת", "באיזה דרך כדאי ללכת", "באיזו דרך כדאי לי ללכת"], display: "לאיזה כיוון עלי ללכת?" },
       { type: "translate", direction: "toHebrew", prompt: "How often do you exercise?", answers: ["כמה פעמים אתה מתאמן", "כמה פעמים את מתאמנת", "באיזה תדירות אתה מתאמן", "באיזו תדירות את מתאמנת"], display: "כמה פעמים אתה מתאמן?" },
       { type: "translate", direction: "toHebrew", prompt: "Who is your best friend?", answers: ["מי החבר הכי טוב שלך", "מי החברה הכי טובה שלך"], display: "מי החבר הכי טוב שלך?" },
       { type: "translate", direction: "toHebrew", prompt: "Whose idea was this?", answers: ["של מי היה הרעיון הזה"], display: "של מי היה הרעיון הזה?" },
+      { type: "translate", direction: "toEnglish", prompt: "מה אתה עושה עכשיו?", answers: ["what are you doing now"], display: "What are you doing now?" },
+      { type: "translate", direction: "toEnglish", prompt: "איפה השירותים?", answers: ["where is the bathroom", "where's the bathroom"], display: "Where is the bathroom?" },
+      { type: "translate", direction: "toEnglish", prompt: "כמה זה עולה?", answers: ["how much is this"], display: "How much is this?" },
+      { type: "translate", direction: "toEnglish", prompt: "מתי אתה חוזר הביתה?", answers: ["when are you coming home"], display: "When are you coming home?" },
+      { type: "translate", direction: "toEnglish", prompt: "של מי המפתחות האלה?", answers: ["whose keys are these"], display: "Whose keys are these?" },
       { type: "dialogue", thread: "story", instruction: "שאלו אותו לאן הוא נסע בטיול.", topic: ["where", "go", "trip", "hike"], display: "Where did you go on the trip?", reply: "We hiked up in the northern mountains for five days. On the third night, a huge storm hit our camp and we had to move everyone into one big tent until morning." },
       { type: "dialogue", thread: "story", instruction: "שאלו אותו מתי קרתה הסערה.", topic: ["when", "storm", "happen"], display: "When did the storm happen?", reply: "It happened right in the middle of the night, around two or three in the morning — everyone woke up soaked and freezing." },
       { type: "dialogue", thread: "story", instruction: "שאלו אותו למה הם לא חזרו הביתה מוקדם יותר, למרות הסערה.", topic: ["why", "go", "back", "home", "return", "leave"], display: "Why didn't you go back home earlier?", reply: "Actually, by morning the sky was completely clear again, so the guide decided it was safe to keep going — and honestly, it became the best part of the whole trip." },
@@ -1635,16 +1635,16 @@ const stages = [
       { type: "pick", prompt: "אתה עובד בתל אביב?", answer: "Do you work in Tel Aviv?", options: ["Do you work in Tel Aviv?", "Are you work in Tel Aviv?", "Do you works in Tel Aviv?", "Are you in Tel Aviv work?"], why: "work הוא פועל פעולה — Do." },
       { type: "pick", prompt: "הילדים מוכנים?", answer: "Are the kids ready?", options: ["Are the kids ready?", "Do the kids ready?", "Do the kids are ready?", "Is the kids ready?"], why: "מוכנים הוא תואר, והנושא ברבים — Are." },
       { type: "pick", prompt: "אתם צריכים עזרה?", answer: "Do you need help?", options: ["Do you need help?", "Are you need help?", "Do you needs help?", "Is you need help?"], why: "need הוא פועל — Do." },
-      { type: "translate", direction: "toEnglish", prompt: "אתה צמא?", answers: ["are you thirsty"], display: "Are you thirsty?" },
-      { type: "translate", direction: "toEnglish", prompt: "האנשים האלה עובדים כאן?", answers: ["do these people work here"], display: "Do these people work here?" },
-      { type: "translate", direction: "toEnglish", prompt: "אתם צריכים טרמפ?", answers: ["do you need a ride"], display: "Do you need a ride?" },
-      { type: "translate", direction: "toEnglish", prompt: "אתם אוהבים תה?", answers: ["do you like tea"], display: "Do you like tea?" },
-      { type: "translate", direction: "toEnglish", prompt: "אתם מוכנים להזמין?", answers: ["are you ready to order"], display: "Are you ready to order?" },
       { type: "translate", direction: "toHebrew", prompt: "Are they hungry?", answers: ["הם רעבים"], display: "הם רעבים?" },
       { type: "translate", direction: "toHebrew", prompt: "Do we need an umbrella?", answers: ["אנחנו צריכים מטריה"], display: "אנחנו צריכים מטריה?" },
       { type: "translate", direction: "toHebrew", prompt: "Are your parents strict?", answers: ["ההורים שלך מחמירים", "ההורים שלך קפדנים"], display: "ההורים שלך מחמירים?" },
       { type: "translate", direction: "toHebrew", prompt: "Do you two get along?", answers: ["אתם שניכם מסתדרים", "אתם מסתדרים"], display: "אתם שניכם מסתדרים?" },
       { type: "translate", direction: "toHebrew", prompt: "Are we allowed to swim here?", answers: ["מותר לנו לשחות כאן"], display: "מותר לנו לשחות כאן?" },
+      { type: "translate", direction: "toEnglish", prompt: "אתה צמא?", answers: ["are you thirsty"], display: "Are you thirsty?" },
+      { type: "translate", direction: "toEnglish", prompt: "האנשים האלה עובדים כאן?", answers: ["do these people work here"], display: "Do these people work here?" },
+      { type: "translate", direction: "toEnglish", prompt: "אתם צריכים טרמפ?", answers: ["do you need a ride"], display: "Do you need a ride?" },
+      { type: "translate", direction: "toEnglish", prompt: "אתם אוהבים תה?", answers: ["do you like tea"], display: "Do you like tea?" },
+      { type: "translate", direction: "toEnglish", prompt: "אתם מוכנים להזמין?", answers: ["are you ready to order"], display: "Are you ready to order?" },
       { type: "dialogue", thread: "story", instruction: "שאלו אותו אם ההורים שלו גרים בעיר הזאת.", topic: ["parents", "live"], display: "Do your parents live in this city?", reply: "They do, actually — just ten minutes from here. My mom still cooks Friday dinner for the whole family every week." },
       { type: "dialogue", thread: "story", instruction: "שאלו אותו אם האחים שלו חברותיים.", topic: ["siblings", "brother", "sister", "friendly"], display: "Are your siblings friendly?", reply: "Very friendly — my younger sister actually organizes a big family game night every month, and everyone always shows up." },
       { type: "dialogue", thread: "story", instruction: "שאלו אותו אם הוא מבשל בעצמו בדרך כלל.", topic: ["cook", "yourself"], display: "Do you usually cook yourself?", reply: "Not really — I'm still learning. My mom's the real chef in the family; I mostly just set the table." },
@@ -1692,16 +1692,16 @@ const stages = [
       { type: "pick", prompt: "זה בשבילי?", answer: "Is this for me?", options: ["Is this for me?", "Is she for me?", "Am I for me?", "Is this for I?"], why: "על חפץ קרוב — Is this. אחרי for בא me ולא I." },
       { type: "pick", prompt: "אני מדבר מהר מדי?", answer: "Am I talking too fast?", options: ["Am I talking too fast?", "Is I talking too fast?", "Am I talk too fast?", "Do I talking too fast?"], why: "עם I — Am I, ואחריו פועל עם ing." },
       { type: "pick", prompt: "היא חברה של דני?", answer: "Is she Danny's friend?", options: ["Is she Danny's friend?", "Am I Danny's friend?", "Is her Danny's friend?", "She is Danny's friend?"], why: "שואלים על \"היא\" — Is she." },
-      { type: "translate", direction: "toEnglish", prompt: "זאת המכונית שלך?", answers: ["is this your car"], display: "Is this your car?" },
-      { type: "translate", direction: "toEnglish", prompt: "היא כבר הגיעה?", answers: ["is she here already"], display: "Is she here already?" },
-      { type: "translate", direction: "toEnglish", prompt: "אני מאחר למסיבה?", answers: ["am i late for the party"], display: "Am I late for the party?" },
-      { type: "translate", direction: "toEnglish", prompt: "זה המקום הנכון?", answers: ["is this the right place"], display: "Is this the right place?" },
-      { type: "translate", direction: "toEnglish", prompt: "היא מרוצה מהתוצאה?", answers: ["is she happy with the result"], display: "Is she happy with the result?" },
       { type: "translate", direction: "toHebrew", prompt: "Am I making sense?", answers: ["אני נשמע הגיוני", "אני נשמעת הגיונית"], display: "אני נשמע הגיוני?" },
       { type: "translate", direction: "toHebrew", prompt: "Is this your umbrella?", answers: ["זאת המטריה שלך", "זו המטריה שלך"], display: "זאת המטריה שלך?" },
       { type: "translate", direction: "toHebrew", prompt: "Is she busy right now?", answers: ["היא עסוקה כרגע"], display: "היא עסוקה כרגע?" },
       { type: "translate", direction: "toHebrew", prompt: "Am I invited too?", answers: ["גם אני מוזמן", "גם אני מוזמנת"], display: "גם אני מוזמן?" },
       { type: "translate", direction: "toHebrew", prompt: "Is this the last one?", answers: ["זה האחרון", "זאת האחרונה"], display: "זה האחרון?" },
+      { type: "translate", direction: "toEnglish", prompt: "זאת המכונית שלך?", answers: ["is this your car"], display: "Is this your car?" },
+      { type: "translate", direction: "toEnglish", prompt: "היא כבר הגיעה?", answers: ["is she here already"], display: "Is she here already?" },
+      { type: "translate", direction: "toEnglish", prompt: "אני מאחר למסיבה?", answers: ["am i late for the party"], display: "Am I late for the party?" },
+      { type: "translate", direction: "toEnglish", prompt: "זה המקום הנכון?", answers: ["is this the right place"], display: "Is this the right place?" },
+      { type: "translate", direction: "toEnglish", prompt: "היא מרוצה מהתוצאה?", answers: ["is she happy with the result"], display: "Is she happy with the result?" },
       { type: "dialogue", thread: "story", instruction: "מצביעים על שביל לפניכם ושואלים אם זה השביל הנכון להמשך הטיול.", topic: ["this", "trail", "path", "right"], display: "Is this the right trail?", reply: "Yes, this is exactly the trail I got lost on the last time — but don't worry, today the weather is much better." },
       { type: "dialogue", thread: "story", instruction: "שאלתם על בחורה בקבוצה שהמדריך הזכיר קודם והלכה לאיבוד באותו טיול — שאלו אם היא בסדר עכשיו.", topic: ["she", "okay", "fine"], display: "Is she okay now?", reply: "She's totally fine now — we found her after about an hour, just sitting calmly by a big rock waiting for us." },
       { type: "dialogue", thread: "story", instruction: "שואלים על עצמכם — האם אתם הולכים בקצב טוב.", topic: ["pace", "fast", "slow", "walking"], display: "Am I walking at a good pace?", reply: "You're doing great — actually a bit faster than most people on their first hike here." },
@@ -1749,16 +1749,16 @@ const stages = [
       { type: "pick", prompt: "למה הוא התקשר אליך?", answer: "Why did he call you?", options: ["Why did he call you?", "Why does he call you?", "Why did he called you?", "Why he called you?"], why: "התקשר = עבר — did + פועל בסיס." },
       { type: "pick", prompt: "היא עובדת כאן?", answer: "Does she work here?", options: ["Does she work here?", "Did she work here?", "Do she work here?", "Does she works here?"], why: "הווה עם she — Does + פועל בסיס." },
       { type: "pick", prompt: "נהנית במסיבה?", answer: "Did you enjoy the party?", options: ["Did you enjoy the party?", "Do you enjoy the party?", "Did you enjoyed the party?", "Were you enjoy the party?"], why: "המסיבה כבר הייתה — Did + פועל בסיס." },
-      { type: "translate", direction: "toEnglish", prompt: "עזבת את המסיבה מוקדם?", answers: ["did you leave the party early"], display: "Did you leave the party early?" },
-      { type: "translate", direction: "toEnglish", prompt: "אתה קורא ספרים בדרך כלל?", answers: ["do you usually read books"], display: "Do you usually read books?" },
-      { type: "translate", direction: "toEnglish", prompt: "הם קנו מתנה?", answers: ["did they buy a gift"], display: "Did they buy a gift?" },
-      { type: "translate", direction: "toEnglish", prompt: "אתם מבקרים שם כל קיץ?", answers: ["do you visit there every summer"], display: "Do you visit there every summer?" },
-      { type: "translate", direction: "toEnglish", prompt: "שכחנו לנעול את הדלת?", answers: ["did we forget to lock the door"], display: "Did we forget to lock the door?" },
       { type: "translate", direction: "toHebrew", prompt: "Did she pass by earlier?", answers: ["היא עברה כאן קודם"], display: "היא עברה כאן קודם?" },
       { type: "translate", direction: "toHebrew", prompt: "Do you often travel for work?", answers: ["אתה נוסע הרבה לעבודה", "את נוסעת הרבה לעבודה"], display: "אתה נוסע הרבה לעבודה?" },
       { type: "translate", direction: "toHebrew", prompt: "Did he lose his keys?", answers: ["הוא איבד את המפתחות שלו"], display: "הוא איבד את המפתחות שלו?" },
       { type: "translate", direction: "toHebrew", prompt: "Do they celebrate this holiday?", answers: ["הם חוגגים את החג הזה"], display: "הם חוגגים את החג הזה?" },
       { type: "translate", direction: "toHebrew", prompt: "Did you enjoy the trip?", answers: ["נהנית מהטיול"], display: "נהנית מהטיול?" },
+      { type: "translate", direction: "toEnglish", prompt: "עזבת את המסיבה מוקדם?", answers: ["did you leave the party early"], display: "Did you leave the party early?" },
+      { type: "translate", direction: "toEnglish", prompt: "אתה קורא ספרים בדרך כלל?", answers: ["do you usually read books"], display: "Do you usually read books?" },
+      { type: "translate", direction: "toEnglish", prompt: "הם קנו מתנה?", answers: ["did they buy a gift"], display: "Did they buy a gift?" },
+      { type: "translate", direction: "toEnglish", prompt: "אתם מבקרים שם כל קיץ?", answers: ["do you visit there every summer"], display: "Do you visit there every summer?" },
+      { type: "translate", direction: "toEnglish", prompt: "שכחנו לנעול את הדלת?", answers: ["did we forget to lock the door"], display: "Did we forget to lock the door?" },
       { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא עברה דירה השנה (עבר).", topic: ["move", "house", "apartment"], display: "Did you move this year?", reply: "I did — twice, actually! First to a tiny studio downtown, and then a few months later to a bigger place with my partner." },
       { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא עדיין עובדת באותה עבודה (הווה).", topic: ["still", "work", "job"], display: "Do you still work at the same job?", reply: "Nope, I actually quit in the spring and started my own small business — it's terrifying but exciting." },
       { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא נסעה לחו״ל השנה (עבר).", topic: ["travel", "abroad", "trip"], display: "Did you travel abroad this year?", reply: "Just once, to visit my sister in Portugal — we spent two weeks exploring the coast together." },
@@ -1806,16 +1806,16 @@ const stages = [
       { type: "pick", prompt: "היא לא התקשרה אליי.", answer: "She didn't call me.", options: ["She didn't call me.", "She doesn't called me.", "She didn't called me.", "She don't call me."], why: "עבר — didn't + פועל בסיס (call)." },
       { type: "pick", prompt: "המחשב לא עובד.", answer: "The computer doesn't work.", options: ["The computer doesn't work.", "The computer don't work.", "The computer doesn't works.", "The computer didn't worked."], why: "המחשב = it, בהווה — doesn't." },
       { type: "pick", prompt: "הוא לא אכל ארוחת ערב.", answer: "He didn't eat dinner.", options: ["He didn't eat dinner.", "He doesn't ate dinner.", "He didn't ate dinner.", "He don't eat dinner."], why: "עבר — didn't + פועל בסיס (eat, לא ate)." },
-      { type: "translate", direction: "toEnglish", prompt: "הוא לא זוכר את השם שלי.", answers: ["he doesnt remember my name", "he doesn't remember my name"], display: "He doesn't remember my name." },
-      { type: "translate", direction: "toEnglish", prompt: "לא הבנתי את השאלה.", answers: ["i didnt understand the question", "i didn't understand the question"], display: "I didn't understand the question." },
-      { type: "translate", direction: "toEnglish", prompt: "החנות הזאת לא מוכרת בגדים.", answers: ["this store doesnt sell clothes", "this store doesn't sell clothes"], display: "This store doesn't sell clothes." },
-      { type: "translate", direction: "toEnglish", prompt: "לא תכננו את זה.", answers: ["we didnt plan this", "we didn't plan this"], display: "We didn't plan this." },
-      { type: "translate", direction: "toEnglish", prompt: "היא לא עונה להודעות.", answers: ["she doesnt answer messages", "she doesn't answer messages"], display: "She doesn't answer messages." },
       { type: "translate", direction: "toHebrew", prompt: "They didn't tell me the truth.", answers: ["הם לא אמרו לי את האמת"], display: "הם לא אמרו לי את האמת." },
       { type: "translate", direction: "toHebrew", prompt: "He doesn't drive to work.", answers: ["הוא לא נוסע לעבודה ברכב", "הוא לא נוהג לעבודה"], display: "הוא לא נוסע לעבודה ברכב." },
       { type: "translate", direction: "toHebrew", prompt: "You didn't answer my question.", answers: ["לא ענית על השאלה שלי"], display: "לא ענית על השאלה שלי." },
       { type: "translate", direction: "toHebrew", prompt: "This app doesn't work offline.", answers: ["האפליקציה הזאת לא עובדת אופליין", "האפליקציה הזאת לא עובדת בלי אינטרנט"], display: "האפליקציה הזאת לא עובדת אופליין." },
       { type: "translate", direction: "toHebrew", prompt: "I didn't notice the mistake.", answers: ["לא שמתי לב לטעות"], display: "לא שמתי לב לטעות." },
+      { type: "translate", direction: "toEnglish", prompt: "הוא לא זוכר את השם שלי.", answers: ["he doesnt remember my name", "he doesn't remember my name"], display: "He doesn't remember my name." },
+      { type: "translate", direction: "toEnglish", prompt: "לא הבנתי את השאלה.", answers: ["i didnt understand the question", "i didn't understand the question"], display: "I didn't understand the question." },
+      { type: "translate", direction: "toEnglish", prompt: "החנות הזאת לא מוכרת בגדים.", answers: ["this store doesnt sell clothes", "this store doesn't sell clothes"], display: "This store doesn't sell clothes." },
+      { type: "translate", direction: "toEnglish", prompt: "לא תכננו את זה.", answers: ["we didnt plan this", "we didn't plan this"], display: "We didn't plan this." },
+      { type: "translate", direction: "toEnglish", prompt: "היא לא עונה להודעות.", answers: ["she doesnt answer messages", "she doesn't answer messages"], display: "She doesn't answer messages." },
       { type: "dialogue", thread: "story", theyAsk: "Did you get my message about the trip?", instruction: "עני/ה שלא קיבלת את ההודעה שלו (בגלל זה פספסת את הטיול).", display: "No, I didn't get your message.", reply: "That explains it! I texted you the new meeting time, but I guess it never went through." },
       { type: "dialogue", thread: "story", theyAsk: "Does your phone usually work fine?", instruction: "עני/ה שהטלפון שלך בדרך כלל לא עובד טוב באזורים כאלה (בלי קליטה).", display: "No, it doesn't work well in areas without signal.", reply: "Ah, that makes sense — we were pretty deep in the mountains." },
       { type: "dialogue", thread: "story", theyAsk: "Did the rest of the group wait for you?", instruction: "עני/ה שהם לא חיכו לך, כי הם לא ידעו שפספסת את ההודעה.", display: "No, they didn't wait for me.", reply: "I felt so bad when I realized — I promise we'll plan better next time." },
@@ -1863,16 +1863,16 @@ const stages = [
       { type: "pick", question: "Did they win?", prompt: "לא, הם לא ניצחו.", answer: "No, they didn't.", options: ["No, they didn't.", "No, they don't.", "No, they weren't.", "No, they didn't won."], why: "Did they…? — No, they didn't." },
       { type: "pick", question: "Does your mom cook?", prompt: "כן, היא כן.", answer: "Yes, she does.", options: ["Yes, she does.", "Yes, she do.", "Yes, she is.", "Yes, she did."], why: "Does your mom…? — אמא = she, לכן Yes, she does." },
       { type: "pick", question: "Do you and Dana work together?", prompt: "כן, אנחנו כן.", answer: "Yes, we do.", options: ["Yes, we do.", "Yes, we does.", "Yes, we are.", "Yes, I do."], why: "Do you and Dana…? — התשובה על שניכם: Yes, we do." },
-      { type: "translate", direction: "toEnglish", prompt: "כן, אתה אוהב את זה.", answers: ["yes you do", "yes, you do"], display: "Yes, you do." },
-      { type: "translate", direction: "toEnglish", prompt: "לא, אתה לא אוהב את זה.", answers: ["no you dont", "no, you don't"], display: "No, you don't." },
-      { type: "translate", direction: "toEnglish", prompt: "כן, הוא הלך לשם.", answers: ["yes he did", "yes, he did"], display: "Yes, he did." },
-      { type: "translate", direction: "toEnglish", prompt: "לא, זה לא הצליח.", answers: ["no it didnt", "no, it didn't"], display: "No, it didn't." },
-      { type: "translate", direction: "toEnglish", prompt: "לא, הם לא רוצים לבוא.", answers: ["no they dont", "no, they don't"], display: "No, they don't." },
       { type: "translate", direction: "toHebrew", prompt: "Yes, we did.", answers: ["כן, אנחנו כן"], display: "כן, אנחנו כן." },
       { type: "translate", direction: "toHebrew", prompt: "Yes, you did.", answers: ["כן, אתה כן"], display: "כן, אתה כן." },
       { type: "translate", direction: "toHebrew", prompt: "No, you didn't.", answers: ["לא, אתה לא"], display: "לא, אתה לא." },
       { type: "translate", direction: "toHebrew", prompt: "Yes, they did.", answers: ["כן, הם כן"], display: "כן, הם כן." },
       { type: "translate", direction: "toHebrew", prompt: "No, he doesn't.", answers: ["לא, הוא לא"], display: "לא, הוא לא." },
+      { type: "translate", direction: "toEnglish", prompt: "כן, אתה אוהב את זה.", answers: ["yes you do", "yes, you do"], display: "Yes, you do." },
+      { type: "translate", direction: "toEnglish", prompt: "לא, אתה לא אוהב את זה.", answers: ["no you dont", "no, you don't"], display: "No, you don't." },
+      { type: "translate", direction: "toEnglish", prompt: "כן, הוא הלך לשם.", answers: ["yes he did", "yes, he did"], display: "Yes, he did." },
+      { type: "translate", direction: "toEnglish", prompt: "לא, זה לא הצליח.", answers: ["no it didnt", "no, it didn't"], display: "No, it didn't." },
+      { type: "translate", direction: "toEnglish", prompt: "לא, הם לא רוצים לבוא.", answers: ["no they dont", "no, they don't"], display: "No, they don't." },
       { type: "dialogue", thread: "story", theyAsk: "Did you enjoy the camping trip?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "That's great to hear — was the campfire story time your favorite part?", noReply: "Oh no, what happened — was it the weather?" },
       { type: "dialogue", thread: "story", theyAsk: "Does your family usually go camping every summer?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "That's a lovely tradition — do you always go to the same spot?", noReply: "Ah, so this was something new for you all?" },
       { type: "dialogue", thread: "story", theyAsk: "Did you see any wildlife out there?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Really? What kind of animals did you spot?", noReply: "Too bad — maybe next time you'll get lucky." },
@@ -1959,7 +1959,8 @@ const AUTO_NEXT_SECONDS = 3;
 
 const STORAGE_KEY = PAGE_MODE === "podcast" ? "podcastPageProgress" : "questionWordsQuizProgress";
 
-const PROGRESS_VERSION = 5;
+const PROGRESS_VERSION = 6;
+// v6 put English → Hebrew before Hebrew → English (the two translation parts swapped).
 // v5 added the "Question Words" part (word meanings) at the start of stage 1.
 // v4 moved the Free Chat + Voice Chat questions off the end of every stage.
 const REMOVED_CHAT_COUNT = 2;
@@ -1979,7 +1980,39 @@ function migrateProgress(data) {
   } finally {
     stages.forEach((st, i) => { st.questions = full[i]; });
   }
-  migrateToV5(data);
+  if (!(data.v >= 5)) migrateToV5(data);
+  migrateToV6(data);
+}
+
+// The two translation parts swapped places: positions in one move to the same spot in the other.
+function migrateToV6(data) {
+  const shift = (s, i) => {
+    const st = stages[s];
+    if (!st || st.unseen || typeof i !== "number") return i;
+    const start = st.questions.findIndex(q => q.type === "translate");
+    if (start < 0) return i;
+    const he = st.questions.filter(q => q.type === "translate" && q.direction === "toHebrew").length;
+    const en = st.questions.filter(q => q.type === "translate" && q.direction === "toEnglish").length;
+    if (i < start || i >= start + he + en) return i;
+    // Old layout: toEnglish first (en), then toHebrew (he). New: toHebrew first.
+    return i < start + en ? i + he : i - en;
+  };
+  const remap = (obj, values) => {
+    if (!obj || typeof obj !== "object") return obj;
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) {
+      const [s, i] = k.split(":").map(Number);
+      out[s + ":" + shift(s, i)] = values ? shift(s, v) : v;
+    }
+    return out;
+  };
+  data.current = shift(data.stageIndex, data.current);
+  if (data.stageProgress && typeof data.stageProgress === "object") {
+    for (const s of Object.keys(data.stageProgress)) data.stageProgress[s] = shift(Number(s), data.stageProgress[s]);
+  }
+  data.sectionProgress = remap(data.sectionProgress, true);
+  data.speakScores = remap(data.speakScores, false);
+  data.results = remap(data.results, false);
 }
 
 // Saved positions in stages that gained word questions move past them.
@@ -2910,8 +2943,8 @@ function getSections(stage) {
     const translateQs = stage.questions.slice(pos, pos + translateCount);
     const toEnglishLen = translateQs.filter(q => q.direction === "toEnglish").length;
     const toHebrewLen = translateCount - toEnglishLen;
-    if (toEnglishLen > 0) { sections.push({ label: "Hebrew → English", start: pos, len: toEnglishLen }); pos += toEnglishLen; }
     if (toHebrewLen > 0) { sections.push({ label: "English → Hebrew", start: pos, len: toHebrewLen }); pos += toHebrewLen; }
+    if (toEnglishLen > 0) { sections.push({ label: "Hebrew → English", start: pos, len: toEnglishLen }); pos += toEnglishLen; }
   }
   if (speakCount > 0) { sections.push({ label: "Speaking", start: pos, len: speakCount }); pos += speakCount; }
   if (storyCount > 0) { sections.push({ label: "Dialogue", start: pos, len: storyCount }); pos += storyCount; }
