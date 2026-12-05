@@ -3247,28 +3247,11 @@ function setupTranslateMic(q, input) {
   const mic = document.getElementById("translateMic");
   if (!mic) return;
   if (!SpeechRecognitionCtor) { mic.remove(); return; }
-  let rec = null;
-  mic.onclick = () => {
-    if (input.disabled) return;
-    if (rec) { rec.stop(); return; }
-    rec = new SpeechRecognitionCtor();
-    rec.lang = q.direction === "toHebrew" ? "he-IL" : "en-US";
-    rec.interimResults = false;
-    rec.maxAlternatives = 5;
-    rec.onresult = e => {
-      const alts = Array.from(e.results[0]).map(a => a.transcript.trim());
-      // Prefer an alternative that matches a correct answer, if the recognizer heard one.
-      const match = alts.find(t => q.answers.some(a => normalizeAnswer(a) === normalizeAnswer(t)));
-      input.value = match || alts[0] || "";
-      input.focus();
-    };
-    rec.onerror = e => {
-      if (e.error === "not-allowed" || e.error === "service-not-allowed")
-        document.getElementById("hint").textContent = "צריך לאשר גישה למיקרופון בדפדפן כדי לענות בקול.";
-    };
-    rec.onend = () => { rec = null; mic.classList.remove("listening"); };
-    try { rec.start(); mic.classList.add("listening"); } catch (err) { rec = null; }
-  };
+  attachMic(mic, input, {
+    lang: q.direction === "toHebrew" ? "he-IL" : "en-US",
+    // Prefer an alternative that matches a correct answer, if the recognizer heard one.
+    pick: alts => alts.find(t => q.answers.some(a => normalizeAnswer(a) === normalizeAnswer(t)))
+  });
 }
 
 function escapeAttr(s) {
@@ -3357,26 +3340,77 @@ function sampleMaterial(stage, n) {
   return Array.from({ length: n }, (_, k) => all[Math.floor(k * all.length / n)]);
 }
 
-// The mic button fills the text box with what was said (English).
-function attachMic(micBtn, input) {
+// Chrome's online recognizer can hear the speech and still return no text
+// (seen in Chrome 158: "speechstart", then "end" with no result and no error),
+// so the on-device recognizer is used when Chrome has it for the language or
+// can download it (once, on the first tap). Other cases use the online one.
+async function newRecognizer(lang, onStatus) {
+  const C = SpeechRecognitionCtor;
+  const rec = new C();
+  rec.lang = lang;
+  if (typeof C.available === "function" && "processLocally" in rec) {
+    try {
+      const opts = { langs: [lang], processLocally: true };
+      let state = await C.available(opts);
+      if ((state === "downloadable" || state === "downloading") && typeof C.install === "function") {
+        onStatus("⏳ מוריד זיהוי דיבור למחשב (רק בפעם הראשונה)...");
+        if (await C.install(opts)) state = "available";
+      }
+      if (state === "available") rec.processLocally = true;
+    } catch (e) {}
+  }
+  return rec;
+}
+
+const MIC_ERRORS = {
+  "not-allowed": "צריך לאשר גישה למיקרופון בדפדפן כדי לדבר.",
+  "service-not-allowed": "צריך לאשר גישה למיקרופון בדפדפן כדי לדבר.",
+  "audio-capture": "לא נמצא מיקרופון — בדקו שהוא מחובר ולא תפוס בתוכנה אחרת.",
+  "network": "זיהוי הדיבור צריך חיבור לאינטרנט.",
+  "language-not-supported": "זיהוי דיבור בשפה הזו לא נתמך בדפדפן הזה."
+};
+
+// The mic button fills the text box with what was said (English unless opts.lang).
+// opts.pick(alternatives) may choose a better alternative than the first.
+function attachMic(micBtn, input, opts = {}) {
   if (!SpeechRecognitionCtor) { micBtn.style.display = "none"; return; }
   let rec = null;
-  micBtn.onclick = () => {
+  let starting = false;
+  const say = text => { const hint = document.getElementById("hint"); if (hint) hint.textContent = text; };
+  micBtn.onclick = async () => {
+    if (input.disabled || starting) return;
     if (rec) { rec.stop(); return; }
-    rec = new SpeechRecognitionCtor();
-    rec.lang = "en-US";
+    starting = true;
+    micBtn.classList.add("listening");
+    const r = await newRecognizer(opts.lang || "en-US", say);
+    starting = false;
+    if (!micBtn.isConnected || input.disabled) { micBtn.classList.remove("listening"); return; }
+    rec = r;
     rec.interimResults = false;
+    // Several alternatives only from the online recognizer; on-device ones are untested with it.
+    rec.maxAlternatives = rec.processLocally ? 1 : 5;
+    let heard = false, failed = false;
+    say("🎤 מקשיב/ה... דברו עכשיו");
     rec.onresult = e => {
-      input.value = e.results[0][0].transcript;
+      const alts = Array.from(e.results[0]).map(a => a.transcript.trim());
+      const text = (opts.pick && opts.pick(alts)) || alts[0] || "";
+      if (!text) return;
+      heard = true;
+      input.value = text;
       input.focus();
     };
     rec.onerror = e => {
-      const hint = document.getElementById("hint");
-      if (hint && (e.error === "not-allowed" || e.error === "service-not-allowed"))
-        hint.textContent = "צריך לאשר גישה למיקרופון בדפדפן כדי לדבר.";
+      failed = true;
+      if (e.error === "aborted") return;
+      say(MIC_ERRORS[e.error] || (e.error === "no-speech" ? "לא שמעתי כלום — לחצו על 🎤 ונסו שוב." : "משהו השתבש — לחצו על 🎤 ונסו שוב."));
     };
-    rec.onend = () => { rec = null; micBtn.classList.remove("listening"); };
-    try { rec.start(); micBtn.classList.add("listening"); } catch (e) { rec = null; }
+    rec.onend = () => {
+      rec = null;
+      micBtn.classList.remove("listening");
+      if (heard) say("");
+      else if (!failed) say("לא הצלחתי להבין — לחצו על 🎤 ונסו שוב, או כתבו.");
+    };
+    try { rec.start(); } catch (err) { rec = null; micBtn.classList.remove("listening"); say("משהו השתבש — לחצו על 🎤 ונסו שוב."); }
   };
 }
 
