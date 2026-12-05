@@ -1456,6 +1456,10 @@
   .opt.correct { box-shadow: 0 4px 0 var(--correct-dark); }
   .opt.wrong { box-shadow: 0 4px 0 var(--wrong-dark); }
   .chip { border-color: var(--tile-blue); }
+
+  /* Answer options as a 2 x 2 board, like Kahoot: two side by side, two under them */
+  .options, .pick-options { grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .options .opt { min-height: 4.2rem; display: flex; align-items: center; justify-content: center; }
   .chip:hover { border-color: var(--tile-blue); color: var(--tile-blue); }
   .chip.active { border-color: var(--tile-blue); background: var(--tile-blue-soft); color: var(--tile-blue); }
 
@@ -1951,7 +1955,7 @@ let speakScores = {};
 let results = {};
 let dialogueLogStart = {};
 let autoNextTimer = null;
-const AUTO_NEXT_SECONDS = 5;
+const AUTO_NEXT_SECONDS = 3;
 
 const STORAGE_KEY = PAGE_MODE === "podcast" ? "podcastPageProgress" : "questionWordsQuizProgress";
 
