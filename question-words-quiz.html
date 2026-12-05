@@ -1526,6 +1526,7 @@ const stages = [
     title: "Question Words Drill",
     sub: "השלימו את מילת השאלה הנכונה — What / When / Where / Why / How / Who / Which / Whose",
     legend: "<strong>What</strong> – מה (דבר) &nbsp;·&nbsp; <strong>Who</strong> – מי (אדם) &nbsp;·&nbsp; <strong>Where</strong> – איפה (מקום) &nbsp;·&nbsp; <strong>When</strong> – מתי (זמן) &nbsp;·&nbsp; <strong>Why</strong> – למה (סיבה) &nbsp;·&nbsp; <strong>How</strong> – איך / כמה (אופן, כמות, גיל, משך, תדירות, מחיר) &nbsp;·&nbsp; <strong>Which</strong> – איזה (בחירה מתוך אפשרויות ידועות) &nbsp;·&nbsp; <strong>Whose</strong> – של מי (בעלות)",
+    wordCount: 10,
     mcCount: 10,
     orderCount: 10,
     pickCount: 10,
@@ -1533,6 +1534,16 @@ const stages = [
     storyCount: 4,
     storyScenario: "A close friend of yours just got back from a week-long team-building trip in the mountains, and he has a fascinating story to tell. Ask him questions to find out all the details.",
     questions: [
+      { type: "word", word: "What", answer: "מה", options: ["מה", "מי", "איפה", "למה"], why: "What שואלת על <em>דבר</em>: What is this? – מה זה?" },
+      { type: "word", word: "Who", answer: "מי", options: ["מי", "מה", "של מי", "איך"], why: "Who שואלת על <em>אדם</em>: Who is she? – מי היא?" },
+      { type: "word", word: "Where", answer: "איפה", options: ["איפה", "מתי", "מה", "איזה"], why: "Where שואלת על <em>מקום</em>: Where do you live? – איפה אתה גר?" },
+      { type: "word", word: "When", answer: "מתי", options: ["מתי", "איפה", "למה", "מי"], why: "When שואלת על <em>זמן</em>: When is the party? – מתי המסיבה?" },
+      { type: "word", word: "Why", answer: "למה", options: ["למה", "מתי", "איך", "מה"], why: "Why שואלת על <em>סיבה</em>: Why are you sad? – למה אתה עצוב?" },
+      { type: "word", word: "How", answer: "איך", options: ["איך", "למה", "מי", "איפה"], why: "How שואלת על <em>אופן</em>: How are you? – מה שלומך (איך אתה)?" },
+      { type: "word", word: "Which", answer: "איזה", options: ["איזה", "מה", "של מי", "מתי"], why: "Which שואלת על <em>בחירה</em> מתוך אפשרויות: Which color? – איזה צבע?" },
+      { type: "word", word: "Whose", answer: "של מי", options: ["של מי", "מי", "איזה", "איפה"], why: "Whose שואלת על <em>בעלות</em>: Whose bag is this? – של מי התיק הזה?" },
+      { type: "word", word: "How many", answer: "כמה", options: ["כמה", "איך", "מתי", "איזה"], why: "How many שואלת על <em>כמות</em>: How many books? – כמה ספרים?" },
+      { type: "word", word: "How old", answer: "בן כמה / בת כמה", options: ["בן כמה / בת כמה", "איך", "מתי", "כמה זמן"], why: "How old שואלת על <em>גיל</em>: How old are you? – בן כמה אתה?" },
       { sentence: "___ is your name?", answer: "What", options: ["What", "Who", "Where", "When"], why: "שואלים על <em>דבר</em> (השם עצמו) ולא על אדם או מקום, לכן What ולא Who." },
       { sentence: "___ do you live?", answer: "Where", options: ["Where", "What", "Why", "Who"], why: "שואלים על <em>מקום</em> המגורים, לכן Where." },
       { sentence: "___ were you late for the meeting?", answer: "Why", options: ["Why", "When", "How", "What"], why: "שואלים על <em>סיבה</em> לאיחור, לכן Why." },
@@ -1944,7 +1955,8 @@ const AUTO_NEXT_SECONDS = 5;
 
 const STORAGE_KEY = PAGE_MODE === "podcast" ? "podcastPageProgress" : "questionWordsQuizProgress";
 
-const PROGRESS_VERSION = 4;
+const PROGRESS_VERSION = 5;
+// v5 added the "Question Words" part (word meanings) at the start of stage 1.
 // v4 moved the Free Chat + Voice Chat questions off the end of every stage.
 const REMOVED_CHAT_COUNT = 2;
 // v3 removed the 10-question "Speaking" section that sat right before the Dialogue.
@@ -1953,9 +1965,43 @@ const REMOVED_SPEAK_COUNT = 10;
 // v2 added the "Choose Translation" questions after Word Order: move older saved positions past them.
 function migrateProgress(data) {
   if (data.v >= PROGRESS_VERSION) return;
-  if (!(data.v >= 2)) migrateToV2(data);
-  if (!(data.v >= 3)) migrateToV3(data);
-  migrateToV4(data);
+  // The older steps see the stages as they were then, without the word questions.
+  const full = stages.map(st => st.questions);
+  stages.forEach(st => { if (st.wordCount) st.questions = st.questions.filter(q => q.type !== "word"); });
+  try {
+    if (!(data.v >= 2)) migrateToV2(data);
+    if (!(data.v >= 3)) migrateToV3(data);
+    if (!(data.v >= 4)) migrateToV4(data);
+  } finally {
+    stages.forEach((st, i) => { st.questions = full[i]; });
+  }
+  migrateToV5(data);
+}
+
+// Saved positions in stages that gained word questions move past them.
+function migrateToV5(data) {
+  const shift = (s, i) => {
+    const st = stages[s];
+    return st && st.wordCount && typeof i === "number" ? i + st.wordCount : i;
+  };
+  const remap = (obj, values) => {
+    if (!obj || typeof obj !== "object") return obj;
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) {
+      const [s, i] = k.split(":").map(Number);
+      out[s + ":" + shift(s, i)] = values ? shift(s, v) : v;
+    }
+    return out;
+  };
+  // A stage not started yet stays at its start, so it opens on the new words.
+  const move = (s, i) => i === 0 ? 0 : shift(s, i);
+  data.current = move(data.stageIndex, data.current);
+  if (data.stageProgress && typeof data.stageProgress === "object") {
+    for (const s of Object.keys(data.stageProgress)) data.stageProgress[s] = move(Number(s), data.stageProgress[s]);
+  }
+  data.sectionProgress = remap(data.sectionProgress, true);
+  data.speakScores = remap(data.speakScores, false);
+  data.results = remap(data.results, false);
 }
 
 // Positions on the removed chat questions become "stage finished"; their points are dropped.
@@ -2390,7 +2436,7 @@ document.getElementById("homeBtn").onclick = goHome;
 // in a row are enough, at any speed; a mistake starts the count again.
 const ADAPT_STREAK = 4;
 const ADAPT_TRANSLATE_STREAK = 3;
-const ADAPT_TYPES = ["mc", "order", "pick", "translate", "speak"];
+const ADAPT_TYPES = ["word", "mc", "order", "pick", "translate", "speak"];
 let questionShownAt = Date.now();
 let adaptStreak = {};   // "stage:sectionStart" -> correct quick answers so far
 let adaptMisses = {};   // "stage:sectionStart" -> wrong answers (each adds 1 to the target)
@@ -2398,6 +2444,7 @@ let adaptJump = null;   // { to, label } once a section is mastered
 
 function adaptTimeLimit(q) {
   switch (q.type || "mc") {
+    case "word": return 8;
     case "mc": return 10;
     case "pick": return 15;
     case "order": return Infinity; // word order is not timed
@@ -2728,6 +2775,22 @@ function render() {
     return;
   }
 
+  if (q.type === "word") {
+    card.innerHTML = `
+      <div class="order-label">📖 What does it mean in Hebrew?</div>
+      <div class="sentence" dir="ltr">${escapeHtml(q.word)}</div>
+      <div class="options">
+        ${shuffle(q.options).map(o => `<button class="opt" dir="rtl" data-value="${escapeAttr(o)}">${escapeHtml(o)}</button>`).join("")}
+      </div>
+      <div class="hint" id="hint"></div>
+      <div class="footer-row">${backBtn()}<button class="next" id="nextBtn">Next →</button></div>
+    `;
+    card.querySelectorAll(".opt").forEach(btn => {
+      btn.addEventListener("click", () => selectAnswer(btn, q));
+    });
+    return;
+  }
+
   if (q.type === "pick") {
     card.innerHTML = `
       <div class="order-label">🎯 Which one says it right?</div>
@@ -2825,15 +2888,17 @@ function render() {
 
 function getSections(stage) {
   if (stage.unseen) return [{ label: stage.title, start: 0, len: 1 }];
-  const mcCount = typeof stage.mcCount === "number" ? stage.mcCount : stage.questions.length;
+  const wordCount = typeof stage.wordCount === "number" ? stage.wordCount : 0;
+  const mcCount = typeof stage.mcCount === "number" ? stage.mcCount : stage.questions.length - wordCount;
   const orderCount = typeof stage.orderCount === "number" ? stage.orderCount : 0;
   const pickCount = typeof stage.pickCount === "number" ? stage.pickCount : 0;
   const storyCount = typeof stage.storyCount === "number" ? stage.storyCount : 0;
   const speakCount = typeof stage.speakCount === "number" ? stage.speakCount : 0;
-  const translateCount = stage.questions.length - mcCount - orderCount - pickCount - speakCount - storyCount;
+  const translateCount = stage.questions.length - wordCount - mcCount - orderCount - pickCount - speakCount - storyCount;
 
   const sections = [];
   let pos = 0;
+  if (wordCount > 0) { sections.push({ label: "Question Words", start: pos, len: wordCount }); pos += wordCount; }
   if (mcCount > 0) { sections.push({ label: "Regular Questions", start: pos, len: mcCount }); pos += mcCount; }
   if (orderCount > 0) { sections.push({ label: "Word Order", start: pos, len: orderCount }); pos += orderCount; }
   if (pickCount > 0) { sections.push({ label: "Choose Translation", start: pos, len: pickCount }); pos += pickCount; }
@@ -2876,7 +2941,7 @@ function openSection(start) {
 
 // Each kind of part keeps the same color everywhere (tabs, progress line).
 const SECTION_COLORS = {
-  "Regular Questions": "#6c5ce7", "Word Order": "#f08c00", "Choose Translation": "#0e9fc0",
+  "Question Words": "#c99400", "Regular Questions": "#6c5ce7", "Word Order": "#f08c00", "Choose Translation": "#0e9fc0",
   "Hebrew → English": "#1fa463", "English → Hebrew": "#d6409f", "Speaking": "#e5484d",
   "Dialogue": "#8b5cf6", "Free Chat": "#c99400", "Voice Chat": "#0f9d8a"
 };
