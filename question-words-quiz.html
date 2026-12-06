@@ -3371,6 +3371,21 @@ const MIC_ERRORS = {
   "language-not-supported": "זיהוי דיבור בשפה הזו לא נתמך בדפדפן הזה."
 };
 
+// Speech recognition on its own always listens to the computer's default mic,
+// which can be a silent one. The live voice chat lets the learner pick a mic
+// (saved as voiceChatPrefs.micId); the same mic is opened here and handed to
+// the recognizer (Chrome 135+ accepts an audio track in start()).
+async function openChosenMic() {
+  let micId = "";
+  try { micId = (JSON.parse(localStorage.getItem("voiceChatPrefs")) || {}).micId || ""; } catch (e) {}
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+  // Without a choice, the same default mic the voice chat opens (on Windows the
+  // recognizer may otherwise take the "communications" device).
+  const audio = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  const get = constraints => navigator.mediaDevices.getUserMedia({ audio: constraints }).catch(() => null);
+  return (micId && await get({ ...audio, deviceId: { exact: micId } })) || await get(audio);
+}
+
 // On the local server, each mic attempt is written to local/mic-log.txt.
 function reportMic(trace) {
   if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
@@ -3390,8 +3405,10 @@ function attachMic(micBtn, input, opts = {}) {
     starting = true;
     micBtn.classList.add("listening");
     const r = await newRecognizer(opts.lang || "en-US", say);
+    const stream = await openChosenMic();
+    const releaseMic = () => { if (stream) stream.getTracks().forEach(t => t.stop()); };
     starting = false;
-    if (!micBtn.isConnected || input.disabled) { micBtn.classList.remove("listening"); return; }
+    if (!micBtn.isConnected || input.disabled) { releaseMic(); micBtn.classList.remove("listening"); return; }
     rec = r;
     // Partial results too: if Chrome never sends a final one, the last partial is used.
     rec.interimResults = true;
@@ -3399,7 +3416,7 @@ function attachMic(micBtn, input, opts = {}) {
     rec.maxAlternatives = rec.processLocally ? 1 : 5;
     let heard = false, failed = false, partial = "";
     // What the recognizer went through, shown when it fails, to see where it stops.
-    const trace = rec.trace = [rec.lang, rec.processLocally ? "local" : "online"];
+    const trace = rec.trace = [rec.lang, rec.processLocally ? "local" : "online", stream ? "mic:" + (stream.getAudioTracks()[0].label || "chosen") : "mic:default"];
     const t0 = Date.now();
     ["start", "audiostart", "soundstart", "speechstart", "speechend", "audioend", "nomatch"]
       .forEach(ev => rec.addEventListener(ev, () => trace.push(ev.replace(/start$|end$/, m => m === "start" ? "+" : "-") + "@" + ((Date.now() - t0) / 1000).toFixed(1))));
@@ -3430,6 +3447,7 @@ function attachMic(micBtn, input, opts = {}) {
       rec = null;
       micBtn.classList.remove("listening");
       trace.push("end@" + ((Date.now() - t0) / 1000).toFixed(1));
+      releaseMic();
       reportMic(trace);
       if (!heard && partial) {
         heard = true;
@@ -3439,7 +3457,12 @@ function attachMic(micBtn, input, opts = {}) {
       if (heard) say("");
       else if (!failed) sayHtml("לא הצלחתי להבין — לחצו על 🎤 ונסו שוב, או כתבו." + traceLine());
     };
-    try { rec.start(); } catch (err) { rec = null; micBtn.classList.remove("listening"); say("משהו השתבש — לחצו על 🎤 ונסו שוב."); }
+    try {
+      const track = stream && stream.getAudioTracks()[0];
+      if (track) {
+        try { rec.start(track); } catch (e) { trace.push("track-start-failed"); rec.start(); }
+      } else rec.start();
+    } catch (err) { rec = null; releaseMic(); micBtn.classList.remove("listening"); say("משהו השתבש — לחצו על 🎤 ונסו שוב."); }
   };
 }
 
