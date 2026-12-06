@@ -4,3 +4,4 @@ local/api-key.txt
 .env
 local/accent-samples/
 local/podcast-audio/
+local/mic-log.txt

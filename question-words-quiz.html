@@ -3371,6 +3371,12 @@ const MIC_ERRORS = {
   "language-not-supported": "זיהוי דיבור בשפה הזו לא נתמך בדפדפן הזה."
 };
 
+// On the local server, each mic attempt is written to local/mic-log.txt.
+function reportMic(trace) {
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  fetch("/api/mic-log", { method: "POST", body: trace.join(" ") + " | " + navigator.userAgent }).catch(() => {});
+}
+
 // The mic button fills the text box with what was said (English unless opts.lang).
 // opts.pick(alternatives) may choose a better alternative than the first.
 function attachMic(micBtn, input, opts = {}) {
@@ -3380,7 +3386,7 @@ function attachMic(micBtn, input, opts = {}) {
   const say = text => { const hint = document.getElementById("hint"); if (hint) hint.textContent = text; };
   micBtn.onclick = async () => {
     if (input.disabled || starting) return;
-    if (rec) { rec.stop(); return; }
+    if (rec) { if (rec.trace) rec.trace.push("user-stop"); rec.stop(); return; }
     starting = true;
     micBtn.classList.add("listening");
     const r = await newRecognizer(opts.lang || "en-US", say);
@@ -3393,16 +3399,17 @@ function attachMic(micBtn, input, opts = {}) {
     rec.maxAlternatives = rec.processLocally ? 1 : 5;
     let heard = false, failed = false, partial = "";
     // What the recognizer went through, shown when it fails, to see where it stops.
-    const trace = [rec.processLocally ? "local" : "online"];
+    const trace = rec.trace = [rec.lang, rec.processLocally ? "local" : "online"];
+    const t0 = Date.now();
     ["start", "audiostart", "soundstart", "speechstart", "speechend", "audioend", "nomatch"]
-      .forEach(ev => rec.addEventListener(ev, () => trace.push(ev.replace(/start$|end$/, m => m === "start" ? "+" : "-"))));
+      .forEach(ev => rec.addEventListener(ev, () => trace.push(ev.replace(/start$|end$/, m => m === "start" ? "+" : "-") + "@" + ((Date.now() - t0) / 1000).toFixed(1))));
     const traceLine = () => `<div class="mic-trace" dir="ltr">${escapeHtml(trace.join(" "))}</div>`;
     const sayHtml = html => { const hint = document.getElementById("hint"); if (hint) hint.innerHTML = html; };
     say("🎤 מקשיב/ה... דברו עכשיו");
     rec.onresult = e => {
       const last = e.results[e.results.length - 1];
       const alts = Array.from(last).map(a => a.transcript.trim()).filter(Boolean);
-      trace.push(last.isFinal ? "final" : "partial");
+      trace.push((last.isFinal ? "final:" : "partial:") + JSON.stringify(last[0].transcript));
       if (!alts.length) return;
       if (!last.isFinal) {
         partial = alts[0];
@@ -3422,6 +3429,8 @@ function attachMic(micBtn, input, opts = {}) {
     rec.onend = () => {
       rec = null;
       micBtn.classList.remove("listening");
+      trace.push("end@" + ((Date.now() - t0) / 1000).toFixed(1));
+      reportMic(trace);
       if (!heard && partial) {
         heard = true;
         input.value = (opts.pick && opts.pick([partial])) || partial;

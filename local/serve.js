@@ -744,7 +744,21 @@ const TYPES = {
   ".wav": "audio/wav",
 };
 
+// The page reports each mic attempt here (recognizer events, what it heard),
+// so speech-recognition trouble on this computer can be read from a file.
+const MIC_LOG_FILE = path.join(__dirname, "mic-log.txt");
+function handleMicLog(req, res) {
+  if (req.method !== "POST" || !ALLOWED_ORIGINS.includes(req.headers.origin)) { res.writeHead(403); res.end(); return; }
+  let body = "";
+  req.on("data", c => { if (body.length < 8000) body += c; });
+  req.on("end", () => {
+    fs.appendFile(MIC_LOG_FILE, new Date().toISOString() + " " + body.slice(0, 8000).replace(/\s+/g, " ") + "\n", () => {});
+    res.writeHead(204); res.end();
+  });
+}
+
 http.createServer((req, res) => {
+  if (req.url.split("?")[0] === "/api/mic-log") return handleMicLog(req, res);
   if (req.url.split("?")[0] === "/api/dialogue") {
     handleDialogue(req, res).catch(err => {
       res.writeHead(500, { "Content-Type": "application/json" });
