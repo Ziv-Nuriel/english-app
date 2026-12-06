@@ -1455,6 +1455,7 @@
   .opt:active:not(:disabled) { box-shadow: 0 1px 0 var(--tile-blue-dark); }
   .opt.correct { box-shadow: 0 4px 0 var(--correct-dark); }
   .opt.wrong { box-shadow: 0 4px 0 var(--wrong-dark); }
+  .mic-trace { font: .72rem/1.3 ui-monospace, monospace; opacity: .55; margin-top: .3rem; }
   .chip { border-color: var(--tile-blue); }
 
   /* Answer options as a 2 x 2 board, like Kahoot: two side by side, two under them */
@@ -3386,29 +3387,48 @@ function attachMic(micBtn, input, opts = {}) {
     starting = false;
     if (!micBtn.isConnected || input.disabled) { micBtn.classList.remove("listening"); return; }
     rec = r;
-    rec.interimResults = false;
+    // Partial results too: if Chrome never sends a final one, the last partial is used.
+    rec.interimResults = true;
     // Several alternatives only from the online recognizer; on-device ones are untested with it.
     rec.maxAlternatives = rec.processLocally ? 1 : 5;
-    let heard = false, failed = false;
+    let heard = false, failed = false, partial = "";
+    // What the recognizer went through, shown when it fails, to see where it stops.
+    const trace = [rec.processLocally ? "local" : "online"];
+    ["start", "audiostart", "soundstart", "speechstart", "speechend", "audioend", "nomatch"]
+      .forEach(ev => rec.addEventListener(ev, () => trace.push(ev.replace(/start$|end$/, m => m === "start" ? "+" : "-"))));
+    const traceLine = () => `<div class="mic-trace" dir="ltr">${escapeHtml(trace.join(" "))}</div>`;
+    const sayHtml = html => { const hint = document.getElementById("hint"); if (hint) hint.innerHTML = html; };
     say("🎤 מקשיב/ה... דברו עכשיו");
     rec.onresult = e => {
-      const alts = Array.from(e.results[0]).map(a => a.transcript.trim());
-      const text = (opts.pick && opts.pick(alts)) || alts[0] || "";
-      if (!text) return;
+      const last = e.results[e.results.length - 1];
+      const alts = Array.from(last).map(a => a.transcript.trim()).filter(Boolean);
+      trace.push(last.isFinal ? "final" : "partial");
+      if (!alts.length) return;
+      if (!last.isFinal) {
+        partial = alts[0];
+        input.value = partial;
+        return;
+      }
       heard = true;
-      input.value = text;
+      input.value = (opts.pick && opts.pick(alts)) || alts[0];
       input.focus();
     };
     rec.onerror = e => {
-      failed = true;
+      trace.push("error:" + e.error);
       if (e.error === "aborted") return;
-      say(MIC_ERRORS[e.error] || (e.error === "no-speech" ? "לא שמעתי כלום — לחצו על 🎤 ונסו שוב." : "משהו השתבש — לחצו על 🎤 ונסו שוב."));
+      failed = true;
+      sayHtml(escapeHtml(MIC_ERRORS[e.error] || (e.error === "no-speech" ? "לא שמעתי כלום — לחצו על 🎤 ונסו שוב." : "משהו השתבש — לחצו על 🎤 ונסו שוב.")) + traceLine());
     };
     rec.onend = () => {
       rec = null;
       micBtn.classList.remove("listening");
+      if (!heard && partial) {
+        heard = true;
+        input.value = (opts.pick && opts.pick([partial])) || partial;
+        input.focus();
+      }
       if (heard) say("");
-      else if (!failed) say("לא הצלחתי להבין — לחצו על 🎤 ונסו שוב, או כתבו.");
+      else if (!failed) sayHtml("לא הצלחתי להבין — לחצו על 🎤 ונסו שוב, או כתבו." + traceLine());
     };
     try { rec.start(); } catch (err) { rec = null; micBtn.classList.remove("listening"); say("משהו השתבש — לחצו על 🎤 ונסו שוב."); }
   };
