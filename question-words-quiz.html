@@ -460,6 +460,12 @@
     border-radius: 4px;
   }
 
+  .dialogue-voice {
+    display: block; margin: 0 0 .6rem auto; padding: .3rem .8rem;
+    font: inherit; font-size: .85rem; border-radius: 999px; cursor: pointer;
+    border: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent-dark);
+  }
+  .dialogue-voice.off { border-color: var(--rule); background: var(--card); color: var(--ink-soft); }
   .dialogue-scenario {
     font-style: italic;
     color: var(--ink-soft);
@@ -1560,8 +1566,8 @@ const stages = [
     orderCount: 10,
     pickCount: 10,
     dialogueGrammar: "questionWords",
-    storyCount: 6,
-    storyScenario: "You meet Dan, your new neighbor. Ask him short, simple questions to get to know him.",
+    storyCount: 8,
+    storyScenario: "You meet Dan, your new neighbor. Talk with him: ask him short questions and answer his questions.",
     questions: [
       { type: "word", word: "What", answer: "מה", options: ["מה", "מי", "איפה", "למה"], why: "What שואלת על <em>דבר</em>: What is this? – מה זה?" },
       { type: "word", word: "Who", answer: "מי", options: ["מי", "מה", "של מי", "איך"], why: "Who שואלת על <em>אדם</em>: Who is she? – מי היא?" },
@@ -1608,12 +1614,14 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "How often do you exercise?", answers: ["כמה פעמים אתה מתאמן", "כמה פעמים את מתאמנת", "באיזה תדירות אתה מתאמן", "באיזו תדירות את מתאמנת"], display: "כמה פעמים אתה מתאמן?" },
       { type: "translate", direction: "toHebrew", prompt: "Who is your best friend?", answers: ["מי החבר הכי טוב שלך", "מי החברה הכי טובה שלך"], display: "מי החבר הכי טוב שלך?" },
       { type: "translate", direction: "toHebrew", prompt: "Whose idea was this?", answers: ["של מי היה הרעיון הזה"], display: "של מי היה הרעיון הזה?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו מה השם שלו.", display: "What is your name?", reply: "My name is Dan. I live next door now." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו מאיפה הוא.", display: "Where are you from?", reply: "I'm from Haifa." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו של מי הכלב הזה.", display: "Whose dog is this?", reply: "It's my dog. His name is Max." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו בן כמה הכלב.", display: "How old is he?", reply: "He is three years old." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו מה העבודה שלו.", display: "What is your job?", reply: "I'm a cook in a small restaurant." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו מי גר איתו.", display: "Who lives with you?", reply: "My wife and my two kids." }
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו מה השם שלו.", display: "What is your name?", reply: "My name is Dan. I'm your new neighbor." },
+      { type: "dialogue", thread: "story", theyAsk: "What is your name?", instruction: "ענו לו מה השם שלכם.", reply: "Nice to meet you! Do you want to know where I'm from?" },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו מאיפה הוא.", display: "Where are you from?", reply: "I'm from Haifa. And I have a dog. Do you want to know his name?" },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו מה השם של הכלב.", display: "What is his name?", reply: "His name is Max. He is three years old." },
+      { type: "dialogue", thread: "story", theyAsk: "Where do you work?", instruction: "ענו לו איפה אתם עובדים (או לומדים).", reply: "Cool! I work in a café. Ask me what my favorite coffee is!" },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו מה הקפה האהוב עליו.", display: "What is your favorite coffee?", reply: "I love black coffee with no sugar." },
+      { type: "dialogue", thread: "story", theyAsk: "How do you like your coffee?", instruction: "ענו לו איך אתם אוהבים את הקפה (או שאתם לא שותים קפה).", reply: "Good choice! Come to my café some time. Do you want to know when it opens?" },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו מתי בית הקפה נפתח.", display: "When does the café open?", reply: "It opens at seven in the morning. See you there!" }
     ]
   },
   {
@@ -1624,8 +1632,8 @@ const stages = [
     orderCount: 10,
     pickCount: 10,
     dialogueGrammar: "doAre",
-    storyCount: 4,
-    storyScenario: "The new neighbor from upstairs invites you over for dinner and tells you about his family. Ask him questions to get to know them better.",
+    storyCount: 8,
+    storyScenario: "Noa is new in your class and sits next to you. Talk with her: ask her Do / Are questions and answer hers.",
     questions: [
       { sentence: "___ you a teacher?", answer: "Are", options: ["Are", "Do"], why: "אחרי Are מגיע שם עצם (a teacher), אין פועל פעולה נוסף במשפט." },
       { sentence: "___ you like pizza?", answer: "Do", options: ["Do", "Are"], why: "\"like\" הוא פועל פעולה, ולכן צריך את פועל העזר Do." },
@@ -1662,15 +1670,14 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "Are your parents strict?", answers: ["ההורים שלך מחמירים", "ההורים שלך קפדנים"], display: "ההורים שלך מחמירים?" },
       { type: "translate", direction: "toHebrew", prompt: "Do you two get along?", answers: ["אתם שניכם מסתדרים", "אתם מסתדרים"], display: "אתם שניכם מסתדרים?" },
       { type: "translate", direction: "toHebrew", prompt: "Are we allowed to swim here?", answers: ["מותר לנו לשחות כאן"], display: "מותר לנו לשחות כאן?" },
-      { type: "translate", direction: "toEnglish", prompt: "אתה צמא?", answers: ["are you thirsty"], display: "Are you thirsty?" },
-      { type: "translate", direction: "toEnglish", prompt: "האנשים האלה עובדים כאן?", answers: ["do these people work here"], display: "Do these people work here?" },
-      { type: "translate", direction: "toEnglish", prompt: "אתם צריכים טרמפ?", answers: ["do you need a ride"], display: "Do you need a ride?" },
-      { type: "translate", direction: "toEnglish", prompt: "אתם אוהבים תה?", answers: ["do you like tea"], display: "Do you like tea?" },
-      { type: "translate", direction: "toEnglish", prompt: "אתם מוכנים להזמין?", answers: ["are you ready to order"], display: "Are you ready to order?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו אם ההורים שלו גרים בעיר הזאת.", topic: ["parents", "live"], display: "Do your parents live in this city?", reply: "They do, actually — just ten minutes from here. My mom still cooks Friday dinner for the whole family every week." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו אם האחים שלו חברותיים.", topic: ["siblings", "brother", "sister", "friendly"], display: "Are your siblings friendly?", reply: "Very friendly — my younger sister actually organizes a big family game night every month, and everyone always shows up." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו אם הוא מבשל בעצמו בדרך כלל.", topic: ["cook", "yourself"], display: "Do you usually cook yourself?", reply: "Not really — I'm still learning. My mom's the real chef in the family; I mostly just set the table." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו אם הוא נרגש לקראת החג המשפחתי הקרוב.", topic: ["excited", "holiday"], display: "Are you excited about the family holiday?", reply: "Extremely — we're hosting everyone this year for the first time, so it's a big deal for us." }
+      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא חדשה כאן.", display: "Are you new here?", reply: "Yes, I am. It's my first day." },
+      { type: "dialogue", thread: "story", theyAsk: "Are you new here too?", instruction: "ענו לה אם גם אתם חדשים כאן.", reply: "I see. I don't know many people here yet. Do you want to know where I live?" },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא גרה קרוב.", display: "Do you live near here?", reply: "Yes, I do. I live near the big park." },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא גרה לבד.", display: "Do you live alone?", reply: "No, I live with my sister. She is a doctor." },
+      { type: "dialogue", thread: "story", theyAsk: "Do you have brothers or sisters?", instruction: "ענו לה אם יש לכם אחים או אחיות.", reply: "That's nice! I'm going to lunch soon. Ask me if I'm hungry!" },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא רעבה.", display: "Are you hungry?", reply: "Yes, very! There's a good pizza place near here." },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא רוצה לאכול איתכם.", display: "Do you want to eat with me?", reply: "Sure, I'd love to!" },
+      { type: "dialogue", thread: "story", theyAsk: "Are you ready to go?", instruction: "ענו לה אם אתם מוכנים ללכת.", reply: "Great, let's go!" }
     ]
   },
   {
@@ -1681,8 +1688,8 @@ const stages = [
     orderCount: 10,
     pickCount: 10,
     dialogueGrammar: "isAmThis",
-    storyCount: 4,
-    storyScenario: "You're on a hiking trip with a group, and the guide tells you a story about something strange that happened on a previous trip. Ask questions with Is she / Is this / Am I to understand the story.",
+    storyCount: 8,
+    storyScenario: "You come to a birthday party at your friend Lior's house. Ask about the people and things you see, and answer his questions.",
     questions: [
       { sentence: "Emma just got back from her trip. ___ tired?", answer: "Is she", options: ["Is she", "Is this", "Am I"], why: "מדובר על Emma (אישה) שכבר הוזכרה במשפט הקודם ואינה נוכחת מולכם, לכן Is she." },
       { sentence: "<em>(מצביעים על מחשב נייד על השולחן)</em> ___ yours?", answer: "Is this", options: ["Is she", "Is this", "Am I"], why: "מצביעים על חפץ ספציפי שנמצא ממש לפניכם, לכן Is this." },
@@ -1719,15 +1726,14 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "Is she busy right now?", answers: ["היא עסוקה כרגע"], display: "היא עסוקה כרגע?" },
       { type: "translate", direction: "toHebrew", prompt: "Am I invited too?", answers: ["גם אני מוזמן", "גם אני מוזמנת"], display: "גם אני מוזמן?" },
       { type: "translate", direction: "toHebrew", prompt: "Is this the last one?", answers: ["זה האחרון", "זאת האחרונה"], display: "זה האחרון?" },
-      { type: "translate", direction: "toEnglish", prompt: "זאת המכונית שלך?", answers: ["is this your car"], display: "Is this your car?" },
-      { type: "translate", direction: "toEnglish", prompt: "היא כבר הגיעה?", answers: ["is she here already"], display: "Is she here already?" },
-      { type: "translate", direction: "toEnglish", prompt: "אני מאחר למסיבה?", answers: ["am i late for the party"], display: "Am I late for the party?" },
-      { type: "translate", direction: "toEnglish", prompt: "זה המקום הנכון?", answers: ["is this the right place"], display: "Is this the right place?" },
-      { type: "translate", direction: "toEnglish", prompt: "היא מרוצה מהתוצאה?", answers: ["is she happy with the result"], display: "Is she happy with the result?" },
-      { type: "dialogue", thread: "story", instruction: "מצביעים על שביל לפניכם ושואלים אם זה השביל הנכון להמשך הטיול.", topic: ["this", "trail", "path", "right"], display: "Is this the right trail?", reply: "Yes, this is exactly the trail I got lost on the last time — but don't worry, today the weather is much better." },
-      { type: "dialogue", thread: "story", instruction: "שאלתם על בחורה בקבוצה שהמדריך הזכיר קודם והלכה לאיבוד באותו טיול — שאלו אם היא בסדר עכשיו.", topic: ["she", "okay", "fine"], display: "Is she okay now?", reply: "She's totally fine now — we found her after about an hour, just sitting calmly by a big rock waiting for us." },
-      { type: "dialogue", thread: "story", instruction: "שואלים על עצמכם — האם אתם הולכים בקצב טוב.", topic: ["pace", "fast", "slow", "walking"], display: "Am I walking at a good pace?", reply: "You're doing great — actually a bit faster than most people on their first hike here." },
-      { type: "dialogue", thread: "story", instruction: "מצביעים על ענן כהה מרוחק ושואלים אם זו סערה שמתקרבת.", topic: ["this", "storm", "cloud", "coming"], display: "Is this a storm coming this way?", reply: "Good eye — that is a storm, but it's still far off. We'll be back at camp long before it reaches us." }
+      { type: "dialogue", thread: "story", instruction: "שאלו על עצמכם — אם אתם מאחרים.", display: "Am I late?", reply: "No, you're not. The party just started." },
+      { type: "dialogue", thread: "story", instruction: "מצביעים על בחורה ושואלים אם היא אחותו.", display: "Is she your sister?", reply: "Yes, she is. Her name is Shira. It's her birthday today." },
+      { type: "dialogue", thread: "story", theyAsk: "Is this your first time here?", instruction: "ענו לו אם זו הפעם הראשונה שלכם כאן.", reply: "Welcome! Look, there's a cake on the table. Ask me about it!" },
+      { type: "dialogue", thread: "story", instruction: "מצביעים על העוגה ושואלים אם זאת עוגת יום ההולדת.", display: "Is this the birthday cake?", reply: "Yes, it is. It's a chocolate cake. I made it!" },
+      { type: "dialogue", thread: "story", instruction: "מצביעים על כלב ושואלים אם הוא שלו.", display: "Is this your dog?", reply: "No, it's Shira's dog. He is very sweet." },
+      { type: "dialogue", thread: "story", theyAsk: "Is this your jacket on the chair?", instruction: "ענו לו אם זה המעיל שלכם.", reply: "OK, no problem. I'm going to the kitchen now. Ask me about the food!" },
+      { type: "dialogue", thread: "story", instruction: "שאלו אם האוכל מוכן.", display: "Is the food ready?", reply: "Yes, it is. The pizza is on the table." },
+      { type: "dialogue", thread: "story", theyAsk: "Are you having fun?", instruction: "ענו לו אם אתם נהנים במסיבה.", reply: "I'm happy you came!" }
     ]
   },
   {
@@ -1738,8 +1744,8 @@ const stages = [
     orderCount: 10,
     pickCount: 10,
     dialogueGrammar: "didDo",
-    storyCount: 4,
-    storyScenario: "An old friend tells you about the crazy year she's had — some things in the past, some things she still does today. Ask her questions with Did or Do to hear the whole story.",
+    storyCount: 8,
+    storyScenario: "Your friend Maya just came back from a vacation in Italy. Ask her about it with Did and Do, and answer her questions.",
     questions: [
       { sentence: "___ you go to the party last night?", answer: "Did", options: ["Did", "Do"], why: "המילה \"last night\" מציינת זמן עבר, לכן Did." },
       { sentence: "___ you like chocolate?", answer: "Do", options: ["Do", "Did"], why: "השאלה כללית בהווה ולא מציינת זמן עבר, לכן Do." },
@@ -1776,15 +1782,14 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "Did he lose his keys?", answers: ["הוא איבד את המפתחות שלו"], display: "הוא איבד את המפתחות שלו?" },
       { type: "translate", direction: "toHebrew", prompt: "Do they celebrate this holiday?", answers: ["הם חוגגים את החג הזה"], display: "הם חוגגים את החג הזה?" },
       { type: "translate", direction: "toHebrew", prompt: "Did you enjoy the trip?", answers: ["נהנית מהטיול"], display: "נהנית מהטיול?" },
-      { type: "translate", direction: "toEnglish", prompt: "עזבת את המסיבה מוקדם?", answers: ["did you leave the party early"], display: "Did you leave the party early?" },
-      { type: "translate", direction: "toEnglish", prompt: "אתה קורא ספרים בדרך כלל?", answers: ["do you usually read books"], display: "Do you usually read books?" },
-      { type: "translate", direction: "toEnglish", prompt: "הם קנו מתנה?", answers: ["did they buy a gift"], display: "Did they buy a gift?" },
-      { type: "translate", direction: "toEnglish", prompt: "אתם מבקרים שם כל קיץ?", answers: ["do you visit there every summer"], display: "Do you visit there every summer?" },
-      { type: "translate", direction: "toEnglish", prompt: "שכחנו לנעול את הדלת?", answers: ["did we forget to lock the door"], display: "Did we forget to lock the door?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא עברה דירה השנה (עבר).", topic: ["move", "house", "apartment"], display: "Did you move this year?", reply: "I did — twice, actually! First to a tiny studio downtown, and then a few months later to a bigger place with my partner." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא עדיין עובדת באותה עבודה (הווה).", topic: ["still", "work", "job"], display: "Do you still work at the same job?", reply: "Nope, I actually quit in the spring and started my own small business — it's terrifying but exciting." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא נסעה לחו״ל השנה (עבר).", topic: ["travel", "abroad", "trip"], display: "Did you travel abroad this year?", reply: "Just once, to visit my sister in Portugal — we spent two weeks exploring the coast together." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא עדיין מדברת עם החברים מהעבודה הישנה (הווה).", topic: ["still", "talk", "friends", "old"], display: "Do you still talk to your friends from the old job?", reply: "Every week, actually — we even started a small group chat just to keep each other updated on everything." }
+      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא נהנתה בחופשה.", display: "Did you enjoy your vacation?", reply: "Yes, I did! Italy was amazing." },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא אכלה פיצה.", display: "Did you eat pizza?", reply: "Of course! I ate pizza every day." },
+      { type: "dialogue", thread: "story", theyAsk: "Did you go on vacation this year?", instruction: "ענו לה אם נסעתם לחופשה השנה.", reply: "Nice! Do you want to know if I speak Italian now?" },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא מדברת איטלקית.", display: "Do you speak Italian?", reply: "Just a little. I took lessons before the trip." },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא קנתה מתנות.", display: "Did you buy any gifts?", reply: "Yes, I did. I bought you something! Ask me what it is." },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותה מה זה.", display: "What is it?", reply: "It's a small bag from Rome." },
+      { type: "dialogue", thread: "story", theyAsk: "Do you like it?", instruction: "ענו לה אם אתם אוהבים את המתנה.", reply: "I'm so happy! I took a lot of photos too." },
+      { type: "dialogue", thread: "story", theyAsk: "Do you want to see my photos?", instruction: "ענו לה אם אתם רוצים לראות את התמונות.", reply: "OK! Here they are." }
     ]
   },
   {
@@ -1795,8 +1800,8 @@ const stages = [
     orderCount: 10,
     pickCount: 10,
     dialogueGrammar: "negatives",
-    storyCount: 4,
-    storyScenario: "Your friend tells you why you two missed each other on the last trip. Answer him with negative sentences using Didn't or Doesn't to understand what happened.",
+    storyCount: 8,
+    storyScenario: "Your friend Tom calls you. Today was not a good day. Answer his questions with Didn't / Doesn't, and ask him what happened.",
     questions: [
       { sentence: "She ___ like spicy food.", answer: "Doesn't", options: ["Doesn't", "Didn't"], why: "זמן הווה עם גוף שלישי יחיד (She), לכן Doesn't." },
       { sentence: "She ___ go to work yesterday because she was sick.", answer: "Didn't", options: ["Didn't", "Doesn't"], why: "המילה \"yesterday\" מציינת זמן עבר, לכן Didn't." },
@@ -1833,15 +1838,14 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "You didn't answer my question.", answers: ["לא ענית על השאלה שלי"], display: "לא ענית על השאלה שלי." },
       { type: "translate", direction: "toHebrew", prompt: "This app doesn't work offline.", answers: ["האפליקציה הזאת לא עובדת אופליין", "האפליקציה הזאת לא עובדת בלי אינטרנט"], display: "האפליקציה הזאת לא עובדת אופליין." },
       { type: "translate", direction: "toHebrew", prompt: "I didn't notice the mistake.", answers: ["לא שמתי לב לטעות"], display: "לא שמתי לב לטעות." },
-      { type: "translate", direction: "toEnglish", prompt: "הוא לא זוכר את השם שלי.", answers: ["he doesnt remember my name", "he doesn't remember my name"], display: "He doesn't remember my name." },
-      { type: "translate", direction: "toEnglish", prompt: "לא הבנתי את השאלה.", answers: ["i didnt understand the question", "i didn't understand the question"], display: "I didn't understand the question." },
-      { type: "translate", direction: "toEnglish", prompt: "החנות הזאת לא מוכרת בגדים.", answers: ["this store doesnt sell clothes", "this store doesn't sell clothes"], display: "This store doesn't sell clothes." },
-      { type: "translate", direction: "toEnglish", prompt: "לא תכננו את זה.", answers: ["we didnt plan this", "we didn't plan this"], display: "We didn't plan this." },
-      { type: "translate", direction: "toEnglish", prompt: "היא לא עונה להודעות.", answers: ["she doesnt answer messages", "she doesn't answer messages"], display: "She doesn't answer messages." },
-      { type: "dialogue", thread: "story", theyAsk: "Did you get my message about the trip?", instruction: "עני/ה שלא קיבלת את ההודעה שלו (בגלל זה פספסת את הטיול).", display: "No, I didn't get your message.", reply: "That explains it! I texted you the new meeting time, but I guess it never went through." },
-      { type: "dialogue", thread: "story", theyAsk: "Does your phone usually work fine?", instruction: "עני/ה שהטלפון שלך בדרך כלל לא עובד טוב באזורים כאלה (בלי קליטה).", display: "No, it doesn't work well in areas without signal.", reply: "Ah, that makes sense — we were pretty deep in the mountains." },
-      { type: "dialogue", thread: "story", theyAsk: "Did the rest of the group wait for you?", instruction: "עני/ה שהם לא חיכו לך, כי הם לא ידעו שפספסת את ההודעה.", display: "No, they didn't wait for me.", reply: "I felt so bad when I realized — I promise we'll plan better next time." },
-      { type: "dialogue", thread: "story", theyAsk: "Does this kind of thing happen to you a lot?", instruction: "עני/ה שזה לא קורה לך הרבה, זו הייתה פשוט ביש מזל.", display: "No, it doesn't happen to me a lot.", reply: "Good to know — let's just double check everyone's signal before the next trip." }
+      { type: "dialogue", thread: "story", theyAsk: "Did you sleep well last night?", instruction: "ענו שלא ישנתם טוב.", display: "No, I didn't sleep well.", reply: "Oh no, me too! Today was a bad day for me." },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו מה קרה.", display: "What happened?", reply: "My car didn't start this morning." },
+      { type: "dialogue", thread: "story", theyAsk: "Did you take the bus today?", instruction: "ענו שלא נסעתם באוטובוס היום.", display: "No, I didn't take the bus.", reply: "Lucky you! The bus was very late." },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו אם הוא הגיע לעבודה בזמן.", display: "Did you get to work on time?", reply: "No, I didn't. My boss was angry." },
+      { type: "dialogue", thread: "story", theyAsk: "Does your boss get angry a lot?", instruction: "ענו שהבוס שלכם לא כועס הרבה.", display: "No, he doesn't get angry a lot.", reply: "You're lucky! My boss doesn't smile at all." },
+      { type: "dialogue", thread: "story", theyAsk: "Did you eat lunch today?", instruction: "ענו שלא אכלתם צהריים היום.", display: "No, I didn't eat lunch.", reply: "Me neither. I didn't have time. Do you want to ask me something?" },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו אם הוא רוצה לאכול איתכם ארוחת ערב.", display: "Do you want to eat dinner with me?", reply: "Yes! That's the best idea today." },
+      { type: "dialogue", thread: "story", theyAsk: "Does your sister want to come too?", instruction: "ענו שאחותכם לא רוצה לבוא.", display: "No, she doesn't want to come.", reply: "OK, just the two of us. See you soon!" }
     ]
   },
   {
@@ -1852,8 +1856,8 @@ const stages = [
     orderCount: 10,
     pickCount: 10,
     dialogueGrammar: "shortAnswers",
-    storyCount: 4,
-    storyScenario: "Your friend asks you about your last camping trip. Answer with correct short answers and find out where the conversation goes.",
+    storyCount: 8,
+    storyScenario: "Your friend Alex wants to plan a weekend trip with you. Answer with short answers (Yes, I do / No, I didn't...) and ask Alex a few questions too.",
     questions: [
       { sentence: "Does she like coffee?", answer: "Yes, she does.", options: ["Yes, she does.", "Yes, she do.", "Yes, she doesn't."], why: "בתשובה קצרה חוזרים על אותו פועל עזר שבשאלה (Does), בלי לשנות אותו." },
       { sentence: "Do you speak French?", answer: "No, I don't.", options: ["No, I don't.", "No, I doesn't.", "No, you don't."], why: "עם I משתמשים ב-Do/Don't; והנושא בתשובה הוא I, לא You." },
@@ -1890,15 +1894,14 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "No, you didn't.", answers: ["לא, אתה לא"], display: "לא, אתה לא." },
       { type: "translate", direction: "toHebrew", prompt: "Yes, they did.", answers: ["כן, הם כן"], display: "כן, הם כן." },
       { type: "translate", direction: "toHebrew", prompt: "No, he doesn't.", answers: ["לא, הוא לא"], display: "לא, הוא לא." },
-      { type: "translate", direction: "toEnglish", prompt: "כן, אתה אוהב את זה.", answers: ["yes you do", "yes, you do"], display: "Yes, you do." },
-      { type: "translate", direction: "toEnglish", prompt: "לא, אתה לא אוהב את זה.", answers: ["no you dont", "no, you don't"], display: "No, you don't." },
-      { type: "translate", direction: "toEnglish", prompt: "כן, הוא הלך לשם.", answers: ["yes he did", "yes, he did"], display: "Yes, he did." },
-      { type: "translate", direction: "toEnglish", prompt: "לא, זה לא הצליח.", answers: ["no it didnt", "no, it didn't"], display: "No, it didn't." },
-      { type: "translate", direction: "toEnglish", prompt: "לא, הם לא רוצים לבוא.", answers: ["no they dont", "no, they don't"], display: "No, they don't." },
-      { type: "dialogue", thread: "story", theyAsk: "Did you enjoy the camping trip?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "That's great to hear — was the campfire story time your favorite part?", noReply: "Oh no, what happened — was it the weather?" },
-      { type: "dialogue", thread: "story", theyAsk: "Does your family usually go camping every summer?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "That's a lovely tradition — do you always go to the same spot?", noReply: "Ah, so this was something new for you all?" },
-      { type: "dialogue", thread: "story", theyAsk: "Did you see any wildlife out there?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Really? What kind of animals did you spot?", noReply: "Too bad — maybe next time you'll get lucky." },
-      { type: "dialogue", thread: "story", theyAsk: "Do you think you'll go camping again next year?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Nice — maybe you'll have an even better story to tell next time!", noReply: "Fair enough — camping isn't for everyone." }
+      { type: "dialogue", thread: "story", theyAsk: "Do you like the beach?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Me too! The sea is great in the summer.", noReply: "OK, maybe the mountains then." },
+      { type: "dialogue", thread: "story", theyAsk: "Did you go to the beach last summer?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Nice! I went a lot too.", noReply: "Then this summer we go together!" },
+      { type: "dialogue", thread: "story", instruction: "שאלו את אלכס אם יש לו מכונית.", display: "Do you have a car?", reply: "Yes, I do. It's small, but it works." },
+      { type: "dialogue", thread: "story", theyAsk: "Does your brother want to come?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Great, he can sit in the back.", noReply: "That's OK, maybe next time." },
+      { type: "dialogue", thread: "story", theyAsk: "Do you have a tent?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Perfect, so we don't need to buy one.", noReply: "No problem, I have one." },
+      { type: "dialogue", thread: "story", instruction: "שאלו את אלכס אם הוא בדק את מזג האוויר.", display: "Did you check the weather?", reply: "Yes, I did. It's going to be sunny!" },
+      { type: "dialogue", thread: "story", theyAsk: "Did you tell your parents about the trip?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Good, so everyone knows.", noReply: "Tell them tonight, OK?" },
+      { type: "dialogue", thread: "story", theyAsk: "Do you want to leave on Friday morning?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Great! See you on Friday at eight.", noReply: "OK, so we leave on Friday afternoon." }
     ]
   }
 ];
@@ -1981,7 +1984,8 @@ const AUTO_NEXT_SECONDS = 3;
 
 const STORAGE_KEY = PAGE_MODE === "podcast" ? "podcastPageProgress" : "questionWordsQuizProgress";
 
-const PROGRESS_VERSION = 6;
+const PROGRESS_VERSION = 7;
+// v7 replaced Hebrew → English with a longer Dialogue: saved answers there start over.
 // v6 put English → Hebrew before Hebrew → English (the two translation parts swapped).
 // v5 added the "Question Words" part (word meanings) at the start of stage 1.
 // v4 moved the Free Chat + Voice Chat questions off the end of every stage.
@@ -2003,7 +2007,36 @@ function migrateProgress(data) {
     stages.forEach((st, i) => { st.questions = full[i]; });
   }
   if (!(data.v >= 5)) migrateToV5(data);
-  migrateToV6(data);
+  if (!(data.v >= 6)) migrateToV6(data);
+  migrateToV7(data);
+}
+
+// Hebrew → English is gone and the Dialogue after it was rewritten: whatever was
+// saved from the old Hebrew → English part on starts again at the new Dialogue.
+function migrateToV7(data) {
+  const dlgStart = s => {
+    const st = stages[s];
+    if (!st || st.unseen || !st.storyCount) return Infinity;
+    return st.questions.length - st.storyCount;
+  };
+  const clamp = (s, i) => typeof i === "number" && i > dlgStart(s) ? dlgStart(s) : i;
+  if (typeof data.stageIndex === "number") data.current = clamp(data.stageIndex, data.current);
+  if (data.stageProgress && typeof data.stageProgress === "object") {
+    for (const s of Object.keys(data.stageProgress)) data.stageProgress[s] = clamp(Number(s), data.stageProgress[s]);
+  }
+  const drop = (obj, keepFn) => {
+    if (!obj || typeof obj !== "object") return obj;
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) { const [s, i] = k.split(":").map(Number); if (keepFn(s, i, v)) out[k] = v; }
+    return out;
+  };
+  data.results = drop(data.results, (s, i) => !(i >= dlgStart(s)));
+  data.speakScores = drop(data.speakScores, (s, i) => !(i >= dlgStart(s)));
+  data.sectionProgress = drop(data.sectionProgress, (s, i) => !(i > dlgStart(s)));
+  for (const [k, v] of Object.entries(data.sectionProgress || {})) {
+    const [s, i] = k.split(":").map(Number);
+    if (i === dlgStart(s)) data.sectionProgress[k] = dlgStart(s);
+  }
 }
 
 // The two translation parts swapped places: positions in one move to the same spot in the other.
@@ -2921,6 +2954,7 @@ function render() {
     const liveTurn = q.theyAsk ? [{ who: "them", text: q.theyAsk }] : [];
     card.innerHTML = `
       <div class="dialogue-scenario">${scenarioText}</div>
+      <button class="dialogue-voice" id="dialogueVoice" type="button" title="להקריא בקול את מה שהוא אומר"></button>
       <div class="dialogue-log">${renderDialogueLog(log.concat(liveTurn))}</div>
       <div class="dialogue-cue"><strong>${q.theyAsk ? "מה לענות:" : "מה להגיד:"}</strong> ${q.instruction}</div>
       <div class="chat-input-row">
@@ -3662,7 +3696,62 @@ function renderFreeChat(stage, topicIndex) {
   if (!input.disabled) input.focus();
 }
 
+// Which check a dialogue turn gets (without the AI server):
+// - the learner was told to ask something: a question, with the same first word
+//   as the expected one (Where.../Do...), checked by the stage's question rules;
+// - the partner asked: short answers and Didn't/Doesn't stages check their grammar,
+//   the other stages accept any answer in English.
+const ANSWER_CHECK_STAGES = ["shortAnswers", "negatives"];
+function checkDialogueTurn(q, stage, tokens) {
+  if (q.theyAsk) {
+    if (ANSWER_CHECK_STAGES.includes(stage.dialogueGrammar)) {
+      const r = GRAMMAR_CHECKERS[stage.dialogueGrammar](tokens, q.theyAsk);
+      if (!r.ok && q.display) r.note += ` (למשל: ${q.display})`;
+      return r;
+    }
+    if (!tokens.some(t => /[a-z]/.test(t))) return { ok: false, note: "ענו באנגלית." };
+    return { ok: true };
+  }
+  const grammar = ANSWER_CHECK_STAGES.includes(stage.dialogueGrammar) ? "didDo" : stage.dialogueGrammar;
+  const checker = GRAMMAR_CHECKERS[grammar] || checkQuestionWords;
+  let result = checker(tokens);
+  const want = q.display && tokenize(q.display)[0];
+  if (result.ok && want && (QUESTION_WORDS.has(want) || AUX_WORDS.has(want)) && tokens[0] !== want) {
+    result = { ok: false, note: `כאן צריך לשאול עם "${cap(want)}" — למשל: ${q.display}` };
+  } else if (!result.ok && q.display) {
+    result.note += ` (למשל: ${q.display})`;
+  }
+  return result;
+}
+
+// The partner's lines are read aloud unless the learner turned it off.
+const DIALOGUE_VOICE_KEY = "dialogueVoice";
+let dialogueToSay = "";
+function dialogueVoiceOn() {
+  try { return localStorage.getItem(DIALOGUE_VOICE_KEY) !== "off"; } catch (e) { return true; }
+}
+function sayDialogue(text) {
+  if (text && dialogueVoiceOn()) speak(text, 0.9);
+}
+
 function renderDialogueQuestion(q, stage, logKey) {
+  const voiceBtn = document.getElementById("dialogueVoice");
+  const drawVoice = () => {
+    const on = dialogueVoiceOn();
+    voiceBtn.textContent = on ? "🔊 הקראה: פועלת" : "🔇 הקראה: כבויה";
+    voiceBtn.classList.toggle("off", !on);
+  };
+  drawVoice();
+  voiceBtn.onclick = () => {
+    const on = !dialogueVoiceOn();
+    try { localStorage.setItem(DIALOGUE_VOICE_KEY, on ? "on" : "off"); } catch (e) {}
+    if (!on && window.speechSynthesis) speechSynthesis.cancel();
+    drawVoice();
+  };
+  // Say what is new on screen: the reply to the last answer and the partner's question.
+  sayDialogue([dialogueToSay, q.theyAsk].filter(Boolean).join(" "));
+  dialogueToSay = "";
+
   const input = document.getElementById("translateInput");
   const btn = document.getElementById("checkBtn");
 
@@ -3677,23 +3766,12 @@ function renderDialogueQuestion(q, stage, logKey) {
     const aiResult = await getDialogueResponse(stage, log, raw);
     if (!btn.isConnected) return; // left the question while waiting
 
-    let result, reply;
-    if (aiResult) {
-      result = { ok: aiResult.ok, note: aiResult.note };
-      reply = aiResult.reply;
-    } else {
-      const tokens = tokenize(raw);
-      const checker = GRAMMAR_CHECKERS[stage.dialogueGrammar];
-      result = checker ? checker(tokens, q.theyAsk) : { ok: true };
-      // A question the learner was told to ask must start with the same question word.
-      const want = !q.theyAsk && q.display && tokenize(q.display)[0];
-      if (result.ok && want && QUESTION_WORDS.has(want) && tokens[0] !== want) {
-        result = { ok: false, note: `כאן צריך לשאול עם "${cap(want)}" — למשל: ${q.display}` };
-      } else if (!result.ok && q.display && !q.theyAsk) {
-        result.note += ` (למשל: ${q.display})`;
-      }
-      reply =(q.yesReply || q.noReply) ? (result.answerType === "no" ? q.noReply : q.yesReply) : (q.reply || pickReply(stage));
-    }
+    const tokens = tokenize(raw);
+    let result = aiResult ? { ok: aiResult.ok, note: aiResult.note } : checkDialogueTurn(q, stage, tokens);
+    // The partner's line is written in the script, so the next turn follows from it;
+    // an AI reply is used only for a turn without one.
+    const scripted = (q.yesReply || q.noReply) ? (tokens[0] === "no" ? q.noReply : q.yesReply) : q.reply;
+    const reply = scripted || (aiResult && aiResult.reply) || pickReply(stage);
 
     btn.disabled = false;
     input.classList.add(result.ok ? "correct" : "wrong");
@@ -3705,9 +3783,14 @@ function renderDialogueQuestion(q, stage, logKey) {
     btn.textContent = "Next →";
     btn.classList.remove("check");
     const go = () => {
+      // The partner's question stays in the conversation, above the answer.
+      if (q.theyAsk) log.push({ who: "them", text: q.theyAsk });
       log.push({ who: "you", text: formatUserLine(raw, !!q.theyAsk) });
       if (reply) log.push({ who: "them", text: reply });
+      dialogueToSay = reply || "";
       advance();
+      // The last turn of the part: nothing renders after it to say the reply.
+      if (dialogueToSay) { sayDialogue(dialogueToSay); dialogueToSay = ""; }
     };
     btn.onclick = go;
     if (result.ok) startAutoNext(btn, go);
