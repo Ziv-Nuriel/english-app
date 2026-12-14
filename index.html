@@ -10,6 +10,27 @@
 <script>
   // Light is the default; "dark" is an opt-in saved in Settings (shared by all pages).
   try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+  // Update check: phones keep a copy of a page for up to 10 minutes (GitHub
+  // Pages cache). The page compares the tag of the copy it shows with the tag
+  // on the site, and when the site has a newer page it opens that one.
+  (function () {
+    if (!/\.github\.io$/.test(location.hostname) || !window.fetch) return;
+    const tag = r => (r.headers.get("etag") || r.headers.get("last-modified") || "").replace(/^W\//, "");
+    function check() {
+      Promise.all([
+        fetch(location.href, { cache: "force-cache" }).then(tag),
+        fetch(location.href, { method: "HEAD", cache: "no-store" }).then(tag)
+      ]).then(([shown, live]) => {
+        if (!shown || !live || shown === live) return;
+        try { if (sessionStorage.getItem("updateTried") === live) return; sessionStorage.setItem("updateTried", live); } catch (e) {}
+        const p = new URLSearchParams(location.search);
+        p.set("v", live.replace(/\W/g, "").slice(0, 12));
+        location.replace(location.pathname + "?" + p + location.hash);
+      }).catch(() => {});
+    }
+    check();
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+  })();
 </script>
 <style>
   :root {
