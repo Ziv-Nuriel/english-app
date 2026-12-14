@@ -3349,7 +3349,8 @@ async function newRecognizer(lang, onStatus) {
   const C = SpeechRecognitionCtor;
   const rec = new C();
   rec.lang = lang;
-  if (typeof C.available === "function" && "processLocally" in rec) {
+  // Phones keep the plain recognizer, which worked there before the on-device change.
+  if (!IS_MOBILE && typeof C.available === "function" && "processLocally" in rec) {
     try {
       const opts = { langs: [lang], processLocally: true };
       let state = await C.available(opts);
@@ -3375,7 +3376,12 @@ const MIC_ERRORS = {
 // which can be a silent one. The live voice chat lets the learner pick a mic
 // (saved as voiceChatPrefs.micId); the same mic is opened here and handed to
 // the recognizer (Chrome 135+ accepts an audio track in start()).
+// Phones: the recognizer opens the mic itself. A stream opened here first
+// holds the phone's only mic, and the recognizer then hears nothing.
+const IS_MOBILE = (navigator.userAgentData && navigator.userAgentData.mobile) ||
+  /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 async function openChosenMic() {
+  if (IS_MOBILE) return null;
   let micId = "";
   try { micId = (JSON.parse(localStorage.getItem("voiceChatPrefs")) || {}).micId || ""; } catch (e) {}
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
