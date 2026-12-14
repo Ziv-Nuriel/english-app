@@ -2331,6 +2331,12 @@ function playWordRemoveSound() {
   playTone(600, 300, 0.11, "sine", 0.14);
 }
 
+// Choose the translation: the right answer and 2 of the wrong ones, mixed.
+function pickThree(q) {
+  const wrong = shuffle(q.options.filter(o => o !== q.answer)).slice(0, 2);
+  return shuffle([q.answer, ...wrong]);
+}
+
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -2838,7 +2844,7 @@ function render() {
       ${q.question ? `<div class="pick-question" dir="ltr">“${escapeHtml(q.question)}”</div>` : ""}
       <div class="translate-prompt" dir="rtl">${q.prompt}</div>
       <div class="options pick-options">
-        ${shuffle(q.options).map(o => `<button class="opt" dir="ltr" data-value="${escapeAttr(o)}">${escapeHtml(o)}</button>`).join("")}
+        ${pickThree(q).map(o => `<button class="opt" dir="ltr" data-value="${escapeAttr(o)}">${escapeHtml(o)}</button>`).join("")}
       </div>
       <div class="hint" id="hint"></div>
       <div class="footer-row">${backBtn()}<button class="next" id="nextBtn">Next →</button></div>
