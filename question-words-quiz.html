@@ -1560,8 +1560,8 @@ const stages = [
     orderCount: 10,
     pickCount: 10,
     dialogueGrammar: "questionWords",
-    storyCount: 4,
-    storyScenario: "A close friend of yours just got back from a week-long team-building trip in the mountains, and he has a fascinating story to tell. Ask him questions to find out all the details.",
+    storyCount: 6,
+    storyScenario: "You meet Dan, your new neighbor. Ask him short, simple questions to get to know him.",
     questions: [
       { type: "word", word: "What", answer: "מה", options: ["מה", "מי", "איפה", "למה"], why: "What שואלת על <em>דבר</em>: What is this? – מה זה?" },
       { type: "word", word: "Who", answer: "מי", options: ["מי", "מה", "של מי", "איך"], why: "Who שואלת על <em>אדם</em>: Who is she? – מי היא?" },
@@ -1608,15 +1608,12 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "How often do you exercise?", answers: ["כמה פעמים אתה מתאמן", "כמה פעמים את מתאמנת", "באיזה תדירות אתה מתאמן", "באיזו תדירות את מתאמנת"], display: "כמה פעמים אתה מתאמן?" },
       { type: "translate", direction: "toHebrew", prompt: "Who is your best friend?", answers: ["מי החבר הכי טוב שלך", "מי החברה הכי טובה שלך"], display: "מי החבר הכי טוב שלך?" },
       { type: "translate", direction: "toHebrew", prompt: "Whose idea was this?", answers: ["של מי היה הרעיון הזה"], display: "של מי היה הרעיון הזה?" },
-      { type: "translate", direction: "toEnglish", prompt: "מה אתה עושה עכשיו?", answers: ["what are you doing now"], display: "What are you doing now?" },
-      { type: "translate", direction: "toEnglish", prompt: "איפה השירותים?", answers: ["where is the bathroom", "where's the bathroom"], display: "Where is the bathroom?" },
-      { type: "translate", direction: "toEnglish", prompt: "כמה זה עולה?", answers: ["how much is this"], display: "How much is this?" },
-      { type: "translate", direction: "toEnglish", prompt: "מתי אתה חוזר הביתה?", answers: ["when are you coming home"], display: "When are you coming home?" },
-      { type: "translate", direction: "toEnglish", prompt: "של מי המפתחות האלה?", answers: ["whose keys are these"], display: "Whose keys are these?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו לאן הוא נסע בטיול.", topic: ["where", "go", "trip", "hike"], display: "Where did you go on the trip?", reply: "We hiked up in the northern mountains for five days. On the third night, a huge storm hit our camp and we had to move everyone into one big tent until morning." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו מתי קרתה הסערה.", topic: ["when", "storm", "happen"], display: "When did the storm happen?", reply: "It happened right in the middle of the night, around two or three in the morning — everyone woke up soaked and freezing." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו למה הם לא חזרו הביתה מוקדם יותר, למרות הסערה.", topic: ["why", "go", "back", "home", "return", "leave"], display: "Why didn't you go back home earlier?", reply: "Actually, by morning the sky was completely clear again, so the guide decided it was safe to keep going — and honestly, it became the best part of the whole trip." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו איך הם התחממו באוהל באותו לילה.", topic: ["how", "warm", "tent"], display: "How did you stay warm in the tent?", reply: "We all huddled together with every blanket and jacket we had, and someone had a small stove to heat water for tea — it actually turned into a really fun night." }
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו מה השם שלו.", display: "What is your name?", reply: "My name is Dan. I live next door now." },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו מאיפה הוא.", display: "Where are you from?", reply: "I'm from Haifa." },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו של מי הכלב הזה.", display: "Whose dog is this?", reply: "It's my dog. His name is Max." },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו בן כמה הכלב.", display: "How old is he?", reply: "He is three years old." },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו מה העבודה שלו.", display: "What is your job?", reply: "I'm a cook in a small restaurant." },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו מי גר איתו.", display: "Who lives with you?", reply: "My wife and my two kids." }
     ]
   },
   {
@@ -3688,7 +3685,14 @@ function renderDialogueQuestion(q, stage, logKey) {
       const tokens = tokenize(raw);
       const checker = GRAMMAR_CHECKERS[stage.dialogueGrammar];
       result = checker ? checker(tokens, q.theyAsk) : { ok: true };
-      reply = (q.yesReply || q.noReply) ? (result.answerType === "no" ? q.noReply : q.yesReply) : (q.reply || pickReply(stage));
+      // A question the learner was told to ask must start with the same question word.
+      const want = !q.theyAsk && q.display && tokenize(q.display)[0];
+      if (result.ok && want && QUESTION_WORDS.has(want) && tokens[0] !== want) {
+        result = { ok: false, note: `כאן צריך לשאול עם "${cap(want)}" — למשל: ${q.display}` };
+      } else if (!result.ok && q.display && !q.theyAsk) {
+        result.note += ` (למשל: ${q.display})`;
+      }
+      reply =(q.yesReply || q.noReply) ? (result.answerType === "no" ? q.noReply : q.yesReply) : (q.reply || pickReply(stage));
     }
 
     btn.disabled = false;
