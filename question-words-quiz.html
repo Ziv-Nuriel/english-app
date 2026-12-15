@@ -3313,6 +3313,126 @@ function normalizeAnswer(str) {
   return str.trim().toLowerCase().replace(/[?.!,]/g, "").replace(/\s+/g, " ");
 }
 
+// --- Hebrew answers in other words -------------------------------------------------
+// English -> Hebrew accepts what means the same: synonyms (HE_SYNONYMS, HE_PHRASES),
+// with or without a prefix (לאיזה / באיזה), small words Hebrew often leaves out
+// (אני, לי...), any word order, and one typo in a long word.
+const HE_PHRASES = [
+  ["כל כמה זמן", "HOWOFTEN"], ["כמה פעמים", "HOWOFTEN"], ["באיזו תדירות", "HOWOFTEN"], ["באיזה תדירות", "HOWOFTEN"], ["באיזה תכיפות", "HOWOFTEN"],
+  ["הכי טובה", "BEST"], ["הכי טוב", "BEST"], ["הטובה ביותר", "BEST"], ["הטוב ביותר", "BEST"],
+  ["של מי", "WHOSE"], ["למי שייך", "WHOSE"], ["למי שייכת", "WHOSE"],
+  ["נשמעת הגיונית", "SENSE"], ["נשמע הגיוני", "SENSE"], ["נשמעת מובנת", "SENSE"], ["נשמע מובן", "SENSE"],
+  ["לעתים קרובות", "OFTEN"], ["לעיתים קרובות", "OFTEN"], ["הרבה פעמים", "OFTEN"],
+  ["בשביל העבודה", "WORK"], ["בגלל העבודה", "WORK"], ["לצורך העבודה", "WORK"], ["לצורך עבודה", "WORK"], ["במסגרת העבודה", "WORK"],
+  ["נוסע ברכב", "DRIVE"], ["נוסע באוטו", "DRIVE"], ["נוסע במכונית", "DRIVE"], ["נוסעת ברכב", "DRIVE"], ["נוסעת באוטו", "DRIVE"], ["נוסעת במכונית", "DRIVE"],
+  ["בלי חיבור לאינטרנט", "OFFLINE"], ["ללא חיבור לאינטרנט", "OFFLINE"], ["בלי אינטרנט", "OFFLINE"], ["ללא אינטרנט", "OFFLINE"], ["בלי רשת", "OFFLINE"], ["במצב לא מקוון", "OFFLINE"],
+  ["שמתי לב", "NOTICE"], ["שמה לב", "NOTICE"], ["שם לב", "NOTICE"],
+  ["עושה ספורט", "EXERCISE"], ["עושה כושר", "EXERCISE"],
+  ["לפני כן", "EARLIER"], ["לפני זה", "EARLIER"], ["מוקדם יותר", "EARLIER"], ["קודם לכן", "EARLIER"],
+  ["ברגע זה", "NOW"], ["ממש עכשיו", "NOW"]
+];
+const HE_SYNONYMS = {
+  WHY: ["למה", "מדוע"],
+  WHICH: ["איזה", "איזו", "אילו"],
+  WAY: ["כיוון", "דרך", "צד", "מסלול"],
+  // should / need / can / allowed: close enough in these questions
+  MODAL: ["כדאי", "צריך", "צריכה", "צריכים", "צריכות", "עלי", "עלינו", "עליך", "אפשר", "יכול", "יכולה", "יכולים", "יכולות",
+    "רצוי", "מומלץ", "אמור", "אמורה", "אמורים", "מותר", "זקוק", "זקוקה", "זקוקים", "חייב", "חייבת", "חייבים"],
+  GO: ["ללכת", "לפנות", "לצעוד"],
+  EXERCISE: ["מתאמן", "מתאמנת", "מתאמנים", "מתעמל", "מתעמלת", "מתעמלים"],
+  FRIEND: ["חבר", "חברה", "חברים"],
+  IDEA: ["רעיון"],
+  THIS: ["זה", "זאת", "זו", "הזה", "הזאת", "הזו"],
+  HUNGRY: ["רעב", "רעבה", "רעבים", "רעבות"],
+  UMBRELLA: ["מטריה"],
+  STRICT: ["מחמירים", "מחמיר", "מחמירה", "קפדנים", "קפדן", "קפדנית", "קשוחים", "נוקשים", "קשים"],
+  GETALONG: ["מסתדרים", "מסתדר", "מסתדרת", "מסתדרות"],
+  HERE: ["כאן", "פה"],
+  NOW: ["כרגע", "עכשיו", "כעת"],
+  SENSE: ["הגיוני", "הגיונית", "מובן", "מובנת", "ברור", "ברורה"],
+  BUSY: ["עסוק", "עסוקה", "עסוקים", "עסוקות"],
+  INVITED: ["מוזמן", "מוזמנת", "מוזמנים"],
+  LAST: ["אחרון", "אחרונה", "אחרונים"],
+  PASSED: ["עברה", "עבר", "קפצה", "קפץ"],
+  EARLIER: ["קודם", "מקודם", "לפני"],
+  TRAVEL: ["נוסע", "נוסעת", "נוסעים", "טס", "טסה", "טסים"],
+  OFTEN: ["הרבה", "תמיד", "תכופות"],
+  WORK: ["עבודה"],
+  LOSE: ["איבד", "איבדה", "שכח", "שכחה"],
+  KEYS: ["מפתחות", "מפתח"],
+  CELEBRATE: ["חוגגים", "חוגג", "חוגגת"],
+  HOLIDAY: ["חג"],
+  ENJOY: ["נהנית", "נהנתה", "נהנה", "נהנו", "נהניתם"],
+  TRIP: ["טיול", "טיולה", "מסע", "נסיעה"],
+  TELL: ["אמרו", "סיפרו", "אמר", "סיפר"],
+  TRUTH: ["אמת"],
+  DRIVE: ["נוהג", "נוהגת", "נוהגים"],
+  CAR: ["רכב", "אוטו", "מכונית"],
+  ANSWER: ["ענית", "ענתה", "ענה", "השבת"],
+  QUESTION: ["שאלה"],
+  APP: ["אפליקציה", "אפליקציית", "יישום", "יישומון"],
+  WORKS: ["עובדת", "עובד", "פועלת", "פועל"],
+  OFFLINE: ["אופליין", "אוףליין"],
+  NOTICE: ["הבחנתי", "ראיתי", "קלטתי"],
+  MISTAKE: ["טעות", "שגיאה"],
+  CRY: ["בוכה", "בוכים", "בוכות"]
+};
+// Words Hebrew can leave out without changing the meaning here.
+const HE_OPTIONAL = new Set(["אני", "אנחנו", "לי", "לנו", "לך", "לכם", "היה", "הייתה", "באמת", "בבקשה"]);
+const HE_PREFIX = "ובלמכשה";
+const heSpell = w => w.replace(/[\u0591-\u05C7]/g, "").replace(/יי/g, "י").replace(/וו/g, "ו");
+const HE_WORD = (() => {
+  const map = new Map();
+  for (const [id, words] of Object.entries(HE_SYNONYMS)) for (const w of words) map.set(heSpell(w), id);
+  return map;
+})();
+function heCanonWord(w) {
+  w = heSpell(w);
+  // Look the word up, then again without each prefix letter (ו, ב, ל, מ, כ, ש, ה).
+  for (let cur = w; ; cur = cur.slice(1)) {
+    if (HE_WORD.has(cur)) return HE_WORD.get(cur);
+    if (!(cur.length > 3 && HE_PREFIX.includes(cur[0]))) break;
+  }
+  // One typo in a long word that has synonyms ("המפתחת").
+  for (let cur = w; cur.length >= 5; cur = cur.slice(1)) {
+    for (const [known, id] of HE_WORD) if (known.length >= 5 && editDistance(cur, known) <= 1) return id;
+    if (!HE_PREFIX.includes(cur[0])) break;
+  }
+  for (let cur = w; ; cur = cur.slice(1)) if (!(cur.length > 3 && HE_PREFIX.includes(cur[0]))) return cur;
+}
+function heCanon(str) {
+  let t = " " + heSpell(String(str).replace(/[?.!,;:"׳״'\-]/g, " ").replace(/\s+/g, " ").trim()) + " ";
+  for (const [phrase, id] of HE_PHRASES) {
+    const ph = heSpell(phrase);
+    // also with a prefix letter before the phrase ("ובשביל העבודה")
+    t = t.split(" " + ph + " ").join(" " + id + " ");
+    for (const pre of HE_PREFIX) t = t.split(" " + pre + ph + " ").join(" " + id + " ");
+  }
+  return t.trim().split(" ").filter(Boolean).map(w => /^[A-Z]+$/.test(w) ? w : heCanonWord(w)).filter(w => !HE_OPTIONAL.has(w));
+}
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function hebrewSameMeaning(user, answer) {
+  const u = heCanon(user), a = heCanon(answer);
+  if (!u.length || u.length !== a.length) return false;
+  const left = a.slice();
+  const extra = [];
+  for (const w of u) { const i = left.indexOf(w); if (i >= 0) left.splice(i, 1); else extra.push(w); }
+  if (!extra.length) return true;
+  // one typo in a word of 4+ letters
+  return extra.length === 1 && left.length === 1 && extra[0].length >= 4 && editDistance(extra[0], left[0]) <= 1;
+}
+function translationCorrect(q, text) {
+  const val = normalizeAnswer(text);
+  if (q.answers.some(a => normalizeAnswer(a) === val)) return true;
+  return q.direction === "toHebrew" && q.answers.some(a => hebrewSameMeaning(text, a));
+}
+
 function tokenize(str) {
   return str.trim().toLowerCase().replace(/[’‘]/g, "'").replace(/[?.!,]/g, "").replace(/\s+/g, " ").split(" ").filter(Boolean);
 }
@@ -3482,8 +3602,7 @@ function renderTranslateQuestion(q) {
   const btn = document.getElementById("checkBtn");
 
   function check() {
-    const userVal = normalizeAnswer(input.value);
-    const isCorrect = q.answers.some(a => normalizeAnswer(a) === userVal);
+    const isCorrect = translationCorrect(q, input.value);
     input.disabled = true;
     const mic = document.getElementById("translateMic");
     if (mic) mic.disabled = true;
@@ -3520,7 +3639,7 @@ function setupTranslateMic(q, input) {
   attachMic(mic, input, {
     lang: q.direction === "toHebrew" ? "he-IL" : "en-US",
     // Prefer an alternative that matches a correct answer, if the recognizer heard one.
-    pick: alts => alts.find(t => q.answers.some(a => normalizeAnswer(a) === normalizeAnswer(t)))
+    pick: alts => alts.find(t => translationCorrect(q, t))
   });
 }
 
