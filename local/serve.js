@@ -188,36 +188,45 @@ function wavFile(pcm, rate) {
   return Buffer.concat([header, pcm]);
 }
 
-function generateSample(accent, key) {
+// text / voiceName: other lines and voices for the same accent (local/make-dialogue-audio.js).
+function generateSample(accent, key, text = SAMPLE_TEXT, voiceName = accent.voice) {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/" +
       `google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key)}`);
     const chunks = [];
+    let said = ""; // what the voice actually said, to compare with the text
     const timer = setTimeout(() => { ws.close(); reject(new Error("Sample generation timed out")); }, 30000);
     ws.onopen = () => ws.send(JSON.stringify({ setup: {
       model: LIVE_MODEL,
       generationConfig: {
         responseModalities: ["AUDIO"],
-        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: accent.voice } } },
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
       },
       systemInstruction: { parts: [{ text: `${LIVE_BASE_PROMPT}
 
 Accent:
 - ${accent.instruction}
 
-This is a short voice sample. When you receive a sentence, say exactly that sentence, word for word, and nothing else.` }] },
+This is a short voice sample, not a conversation. Your line is:
+"${text}"
+When you are told to speak, say exactly that line, word for word, and nothing else. Never answer the line, react to it, or change any word in it.` }] },
+      outputAudioTranscription: {},
     } }));
     ws.onmessage = async ev => {
       const msg = JSON.parse(typeof ev.data === "string" ? ev.data : await ev.data.text());
-      if (msg.setupComplete) ws.send(JSON.stringify({ realtimeInput: { text: SAMPLE_TEXT } }));
+      if (msg.setupComplete) ws.send(JSON.stringify({ realtimeInput: { text: "Say your line now." } }));
       const c = msg.serverContent;
+      if (c && c.outputTranscription && c.outputTranscription.text) said += c.outputTranscription.text;
       for (const part of (c && c.modelTurn && c.modelTurn.parts) || []) {
         if (part.inlineData && part.inlineData.data) chunks.push(Buffer.from(part.inlineData.data, "base64"));
       }
       if (c && c.turnComplete) {
         clearTimeout(timer);
         ws.close(1000);
-        chunks.length ? resolve(wavFile(Buffer.concat(chunks), 24000)) : reject(new Error("No audio in sample"));
+        if (!chunks.length) return reject(new Error("No audio in sample"));
+        const wav = wavFile(Buffer.concat(chunks), 24000);
+        wav.said = said.trim(); // sometimes empty: the server does not always send it
+        resolve(wav);
       }
     };
     ws.onclose = ev => {
@@ -757,7 +766,8 @@ function handleMicLog(req, res) {
   });
 }
 
-http.createServer((req, res) => {
+// Started only when run directly; local/make-dialogue-audio.js just borrows the helpers.
+if (require.main === module) http.createServer((req, res) => {
   if (req.url.split("?")[0] === "/api/mic-log") return handleMicLog(req, res);
   if (req.url.split("?")[0] === "/api/dialogue") {
     handleDialogue(req, res).catch(err => {
@@ -810,3 +820,5 @@ http.createServer((req, res) => {
     res.end(data);
   });
 }).listen(PORT, "127.0.0.1");
+
+module.exports = { generateSample, geminiKey, TOPICS_FILE };

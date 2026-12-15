@@ -1069,6 +1069,88 @@
   }
   .celebrate-next { font-size: .9rem; color: var(--ink-soft); }
   .celebrate-next strong { color: var(--accent); }
+
+  /* End of a stage's practice: a bigger, longer show than the part-complete card. */
+  .finale {
+    position: fixed; inset: 0; z-index: 1001; display: grid; place-items: center; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 40%, #3b2a7a 0%, #1b1640 55%, #0b0a1d 100%);
+    animation: cel-fade .5s ease both;
+  }
+  .finale.out { animation: cel-fade-out .5s ease forwards; }
+  .finale-rays {
+    position: absolute; left: 50%; top: 42%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax;
+    background: repeating-conic-gradient(from 0deg, rgba(255, 214, 110, .13) 0deg 7deg, transparent 7deg 20deg);
+    -webkit-mask: radial-gradient(circle, #000 0%, transparent 62%); mask: radial-gradient(circle, #000 0%, transparent 62%);
+    animation: fin-spin 26s linear infinite, cel-fade 1.2s ease both;
+  }
+  .finale-sky { position: absolute; inset: 0; pointer-events: none; }
+  .finale-burst { position: absolute; width: 0; height: 0; }
+  .finale-burst i {
+    position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--c); box-shadow: 0 0 8px 2px var(--c); opacity: 0;
+    animation: fin-burst 1.5s cubic-bezier(.1, .75, .3, 1) var(--d) forwards;
+  }
+  .finale-burst b {
+    position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, .9), transparent 65%); opacity: 0;
+    animation: fin-flash .5s ease-out var(--d) forwards;
+  }
+  .finale-fall i {
+    position: absolute; top: -20px; width: var(--w); height: calc(var(--w) * 1.7); border-radius: 2px; opacity: .95;
+    animation: fin-fall var(--t) linear var(--d) infinite;
+  }
+  .finale-card {
+    position: relative; width: min(420px, calc(100vw - 28px)); padding: 4.2rem 1.6rem 1.5rem; text-align: center;
+    border-radius: 24px; color: #fff;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05));
+    border: 1px solid rgba(255, 220, 130, .55);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .25);
+    backdrop-filter: blur(6px);
+    animation: fin-rise .9s cubic-bezier(.2, 1.3, .4, 1) .35s both;
+  }
+  .finale-trophy {
+    position: absolute; left: 50%; top: 0; width: 120px; height: 120px; margin: -64px 0 0 -60px;
+    display: grid; place-items: center; font-size: 4.6rem; border-radius: 50%;
+    background: radial-gradient(circle, #ffe9a8 0%, #f5b83d 55%, #c9811b 100%);
+    box-shadow: 0 0 0 6px rgba(255, 220, 130, .35), 0 0 50px 12px rgba(255, 196, 70, .6);
+    animation: fin-drop 1s cubic-bezier(.3, 1.6, .5, 1) .6s both, fin-glow 2.4s ease-in-out 1.6s infinite;
+  }
+  .finale-stars { font-size: 2.3rem; letter-spacing: .4rem; line-height: 1; margin-bottom: .6rem; }
+  .finale-stars span { display: inline-block; color: rgba(255, 255, 255, .2); }
+  .finale-stars span.on { color: #ffd257; text-shadow: 0 0 14px rgba(255, 210, 87, .9); animation: fin-star .6s cubic-bezier(.2, 1.8, .4, 1) calc(1.3s + var(--i) * .22s) both; }
+  .finale-cheer { font-size: 2rem; font-weight: 800; letter-spacing: .02em; animation: cel-fade .6s ease 1.1s both;
+    background: linear-gradient(90deg, #ffe28a, #fff, #ffb86b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .finale-stage { font-size: .95rem; color: rgba(255, 255, 255, .75); margin: .2rem 0 .9rem; animation: cel-fade .6s ease 1.2s both; }
+  .finale-score { font-family: var(--font-display); font-size: 3rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .finale-score small { font-size: 1.3rem; opacity: .7; }
+  .finale-stats { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; margin: 1rem 0 1.2rem; }
+  .finale-stats div {
+    padding: .45rem .75rem; border-radius: 12px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18);
+    font-size: .82rem; color: rgba(255, 255, 255, .8); animation: fin-rise .5s ease calc(1.8s + var(--i) * .15s) both;
+  }
+  .finale-stats strong { display: block; font-size: 1.15rem; color: #fff; }
+  .finale-go {
+    font: inherit; font-weight: 700; font-size: 1.05rem; padding: .75rem 2.2rem; border: 0; border-radius: 999px; cursor: pointer;
+    color: #2a1a00; background: linear-gradient(180deg, #ffe08a, #f5b83d); box-shadow: 0 6px 20px rgba(245, 184, 61, .5);
+    animation: fin-rise .5s ease 2.4s both;
+  }
+  .finale-go:hover { filter: brightness(1.08); }
+  @keyframes fin-spin { to { transform: rotate(360deg); } }
+  @keyframes fin-burst {
+    0% { opacity: 1; transform: translate(0, 0) scale(1); }
+    70% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)) scale(.4); }
+  }
+  @keyframes fin-flash { 0% { opacity: .9; transform: scale(.2); } 100% { opacity: 0; transform: scale(1.6); } }
+  @keyframes fin-fall {
+    0% { transform: translate(0, 0) rotate(0); }
+    50% { transform: translate(var(--s), 55vh) rotate(calc(var(--r) / 2)); }
+    100% { transform: translate(0, 110vh) rotate(var(--r)); }
+  }
+  @keyframes fin-rise { from { opacity: 0; transform: translateY(30px) scale(.95); } }
+  @keyframes fin-drop { 0% { opacity: 0; transform: translateY(-140px) scale(.4) rotate(-25deg); } 100% { opacity: 1; transform: none; } }
+  @keyframes fin-glow { 50% { box-shadow: 0 0 0 10px rgba(255, 220, 130, .2), 0 0 80px 22px rgba(255, 196, 70, .75); } }
+  @keyframes fin-star { from { opacity: 0; transform: scale(3) rotate(-90deg); } }
   @keyframes cel-fade { from { opacity: 0; } }
   @keyframes cel-fade-out { to { opacity: 0; } }
   @keyframes cel-pop { from { transform: scale(.3); opacity: 0; } }
@@ -1453,7 +1535,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .celebrate-confetti { display: none; }
+    .celebrate-confetti, .finale-sky, .finale-rays { display: none; }
+    .finale *, .finale { animation-duration: .01s !important; animation-delay: 0s !important; }
     .celebrate-card, .celebrate-check circle, .celebrate-stars span.on { animation: none; }
     .celebrate-check path { animation: none; stroke-dashoffset: 0; }
     .bar-fill, button.next { transition: none; }
@@ -1566,7 +1649,7 @@ const stages = [
     orderCount: 10,
     pickCount: 10,
     dialogueGrammar: "questionWords",
-    storyCount: 8,
+    storyCount: 10,
     storyScenario: "You meet Dan, your new neighbor. Talk with him: ask him short questions and answer his questions.",
     questions: [
       { type: "word", word: "What", answer: "מה", options: ["מה", "מי", "איפה", "למה"], why: "What שואלת על <em>דבר</em>: What is this? – מה זה?" },
@@ -1621,7 +1704,9 @@ const stages = [
       { type: "dialogue", thread: "story", theyAsk: "Where do you work?", instruction: "ענו לו איפה אתם עובדים (או לומדים).", reply: "Cool! I work in a café. Ask me what my favorite coffee is!" },
       { type: "dialogue", thread: "story", instruction: "שאלו אותו מה הקפה האהוב עליו.", display: "What is your favorite coffee?", reply: "I love black coffee with no sugar." },
       { type: "dialogue", thread: "story", theyAsk: "How do you like your coffee?", instruction: "ענו לו איך אתם אוהבים את הקפה (או שאתם לא שותים קפה).", reply: "Good choice! Come to my café some time. Do you want to know when it opens?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו מתי בית הקפה נפתח.", display: "When does the café open?", reply: "It opens at seven in the morning. See you there!" }
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו מתי בית הקפה נפתח.", display: "When does the café open?", reply: "It opens at seven in the morning. Ask me where it is!" },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו איפה בית הקפה.", display: "Where is the café?", reply: "It's on Herzl Street, next to the bank." },
+      { type: "dialogue", thread: "story", theyAsk: "What time do you wake up?", instruction: "ענו לו באיזו שעה אתם קמים בבוקר.", reply: "Great! So come for coffee before work. See you there!" }
     ]
   },
   {
@@ -1632,7 +1717,7 @@ const stages = [
     orderCount: 10,
     pickCount: 10,
     dialogueGrammar: "doAre",
-    storyCount: 8,
+    storyCount: 10,
     storyScenario: "Noa is new in your class and sits next to you. Talk with her: ask her Do / Are questions and answer hers.",
     questions: [
       { sentence: "___ you a teacher?", answer: "Are", options: ["Are", "Do"], why: "אחרי Are מגיע שם עצם (a teacher), אין פועל פעולה נוסף במשפט." },
@@ -1677,7 +1762,9 @@ const stages = [
       { type: "dialogue", thread: "story", theyAsk: "Do you have brothers or sisters?", instruction: "ענו לה אם יש לכם אחים או אחיות.", reply: "That's nice! I'm going to lunch soon. Ask me if I'm hungry!" },
       { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא רעבה.", display: "Are you hungry?", reply: "Yes, very! There's a good pizza place near here." },
       { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא רוצה לאכול איתכם.", display: "Do you want to eat with me?", reply: "Sure, I'd love to!" },
-      { type: "dialogue", thread: "story", theyAsk: "Are you ready to go?", instruction: "ענו לה אם אתם מוכנים ללכת.", reply: "Great, let's go!" }
+      { type: "dialogue", thread: "story", theyAsk: "Are you ready to go?", instruction: "ענו לה אם אתם מוכנים ללכת.", reply: "Great, let's go! Ask me if I like pizza with olives." },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא אוהבת פיצה עם זיתים.", display: "Do you like pizza with olives?", reply: "Yes, I do! It's my favorite." },
+      { type: "dialogue", thread: "story", theyAsk: "Do you like olives?", instruction: "ענו לה אם אתם אוהבים זיתים.", reply: "OK! Let's order a big pizza." }
     ]
   },
   {
@@ -1688,7 +1775,7 @@ const stages = [
     orderCount: 10,
     pickCount: 10,
     dialogueGrammar: "isAmThis",
-    storyCount: 8,
+    storyCount: 10,
     storyScenario: "You come to a birthday party at your friend Lior's house. Ask about the people and things you see, and answer his questions.",
     questions: [
       { sentence: "Emma just got back from her trip. ___ tired?", answer: "Is she", options: ["Is she", "Is this", "Am I"], why: "מדובר על Emma (אישה) שכבר הוזכרה במשפט הקודם ואינה נוכחת מולכם, לכן Is she." },
@@ -1733,7 +1820,9 @@ const stages = [
       { type: "dialogue", thread: "story", instruction: "מצביעים על כלב ושואלים אם הוא שלו.", display: "Is this your dog?", reply: "No, it's Shira's dog. He is very sweet." },
       { type: "dialogue", thread: "story", theyAsk: "Is this your jacket on the chair?", instruction: "ענו לו אם זה המעיל שלכם.", reply: "OK, no problem. I'm going to the kitchen now. Ask me about the food!" },
       { type: "dialogue", thread: "story", instruction: "שאלו אם האוכל מוכן.", display: "Is the food ready?", reply: "Yes, it is. The pizza is on the table." },
-      { type: "dialogue", thread: "story", theyAsk: "Are you having fun?", instruction: "ענו לו אם אתם נהנים במסיבה.", reply: "I'm happy you came!" }
+      { type: "dialogue", thread: "story", theyAsk: "Are you having fun?", instruction: "ענו לו אם אתם נהנים במסיבה.", reply: "I'm happy you came! Look, Shira is opening a big box. Ask me about it!" },
+      { type: "dialogue", thread: "story", instruction: "מצביעים על הקופסה הגדולה ושואלים אם היא ממנו.", display: "Is this box from you?", reply: "Yes, it is. It's a new bike!" },
+      { type: "dialogue", thread: "story", theyAsk: "Is this your phone on the table?", instruction: "ענו לו אם זה הטלפון שלכם.", reply: "OK. Come, let's take a photo with Shira!" }
     ]
   },
   {
@@ -1744,7 +1833,7 @@ const stages = [
     orderCount: 10,
     pickCount: 10,
     dialogueGrammar: "didDo",
-    storyCount: 8,
+    storyCount: 10,
     storyScenario: "Your friend Maya just came back from a vacation in Italy. Ask her about it with Did and Do, and answer her questions.",
     questions: [
       { sentence: "___ you go to the party last night?", answer: "Did", options: ["Did", "Do"], why: "המילה \"last night\" מציינת זמן עבר, לכן Did." },
@@ -1789,7 +1878,9 @@ const stages = [
       { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא קנתה מתנות.", display: "Did you buy any gifts?", reply: "Yes, I did. I bought you something! Ask me what it is." },
       { type: "dialogue", thread: "story", instruction: "שאלו אותה מה זה.", display: "What is it?", reply: "It's a small bag from Rome." },
       { type: "dialogue", thread: "story", theyAsk: "Do you like it?", instruction: "ענו לה אם אתם אוהבים את המתנה.", reply: "I'm so happy! I took a lot of photos too." },
-      { type: "dialogue", thread: "story", theyAsk: "Do you want to see my photos?", instruction: "ענו לה אם אתם רוצים לראות את התמונות.", reply: "OK! Here they are." }
+      { type: "dialogue", thread: "story", theyAsk: "Do you want to see my photos?", instruction: "ענו לה אם אתם רוצים לראות את התמונות.", reply: "OK! Here they are. Ask me if I took this one in Rome!" },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא צילמה את התמונה הזאת ברומא.", display: "Did you take this photo in Rome?", reply: "Yes, I did. It's the Colosseum." },
+      { type: "dialogue", thread: "story", theyAsk: "Do you want to go to Italy one day?", instruction: "ענו לה אם אתם רוצים לנסוע לאיטליה יום אחד.", reply: "You have to go! It's a beautiful place." }
     ]
   },
   {
@@ -1800,7 +1891,7 @@ const stages = [
     orderCount: 10,
     pickCount: 10,
     dialogueGrammar: "negatives",
-    storyCount: 8,
+    storyCount: 10,
     storyScenario: "Your friend Tom calls you. Today was not a good day. Answer his questions with Didn't / Doesn't, and ask him what happened.",
     questions: [
       { sentence: "She ___ like spicy food.", answer: "Doesn't", options: ["Doesn't", "Didn't"], why: "זמן הווה עם גוף שלישי יחיד (She), לכן Doesn't." },
@@ -1845,7 +1936,9 @@ const stages = [
       { type: "dialogue", thread: "story", theyAsk: "Does your boss get angry a lot?", instruction: "ענו שהבוס שלכם לא כועס הרבה.", display: "No, he doesn't get angry a lot.", reply: "You're lucky! My boss doesn't smile at all." },
       { type: "dialogue", thread: "story", theyAsk: "Did you eat lunch today?", instruction: "ענו שלא אכלתם צהריים היום.", display: "No, I didn't eat lunch.", reply: "Me neither. I didn't have time. Do you want to ask me something?" },
       { type: "dialogue", thread: "story", instruction: "שאלו אותו אם הוא רוצה לאכול איתכם ארוחת ערב.", display: "Do you want to eat dinner with me?", reply: "Yes! That's the best idea today." },
-      { type: "dialogue", thread: "story", theyAsk: "Does your sister want to come too?", instruction: "ענו שאחותכם לא רוצה לבוא.", display: "No, she doesn't want to come.", reply: "OK, just the two of us. See you soon!" }
+      { type: "dialogue", thread: "story", theyAsk: "Does your sister want to come too?", instruction: "ענו שאחותכם לא רוצה לבוא.", display: "No, she doesn't want to come.", reply: "OK, just the two of us. Ask me if I know a good place!" },
+      { type: "dialogue", thread: "story", instruction: "שאלו אותו אם הוא מכיר מקום טוב.", display: "Do you know a good place?", reply: "Yes, I do. There's a nice place near my house." },
+      { type: "dialogue", thread: "story", theyAsk: "Does your car work?", instruction: "ענו שהמכונית שלכם לא עובדת.", display: "No, my car doesn't work.", reply: "No problem, we can walk. See you at eight!" }
     ]
   },
   {
@@ -1856,7 +1949,7 @@ const stages = [
     orderCount: 10,
     pickCount: 10,
     dialogueGrammar: "shortAnswers",
-    storyCount: 8,
+    storyCount: 10,
     storyScenario: "Your friend Alex wants to plan a weekend trip with you. Answer with short answers (Yes, I do / No, I didn't...) and ask Alex a few questions too.",
     questions: [
       { sentence: "Does she like coffee?", answer: "Yes, she does.", options: ["Yes, she does.", "Yes, she do.", "Yes, she doesn't."], why: "בתשובה קצרה חוזרים על אותו פועל עזר שבשאלה (Does), בלי לשנות אותו." },
@@ -1901,7 +1994,9 @@ const stages = [
       { type: "dialogue", thread: "story", theyAsk: "Do you have a tent?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Perfect, so we don't need to buy one.", noReply: "No problem, I have one." },
       { type: "dialogue", thread: "story", instruction: "שאלו את אלכס אם הוא בדק את מזג האוויר.", display: "Did you check the weather?", reply: "Yes, I did. It's going to be sunny!" },
       { type: "dialogue", thread: "story", theyAsk: "Did you tell your parents about the trip?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Good, so everyone knows.", noReply: "Tell them tonight, OK?" },
-      { type: "dialogue", thread: "story", theyAsk: "Do you want to leave on Friday morning?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Great! See you on Friday at eight.", noReply: "OK, so we leave on Friday afternoon." }
+      { type: "dialogue", thread: "story", theyAsk: "Do you want to leave on Friday morning?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Great! We leave on Friday at eight.", noReply: "OK, so we leave on Friday afternoon." },
+      { type: "dialogue", thread: "story", instruction: "שאלו את אלכס אם הוא אוהב לבשל.", display: "Do you like to cook?", reply: "Yes, I do. I can make dinner at the camp." },
+      { type: "dialogue", thread: "story", theyAsk: "Do you need a sleeping bag?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "OK, I have an extra one for you. See you on Friday!", noReply: "Great, so we're ready. See you on Friday!" }
     ]
   }
 ];
@@ -1984,7 +2079,9 @@ const AUTO_NEXT_SECONDS = 3;
 
 const STORAGE_KEY = PAGE_MODE === "podcast" ? "podcastPageProgress" : "questionWordsQuizProgress";
 
-const PROGRESS_VERSION = 7;
+const PROGRESS_VERSION = 8;
+// v8 added 2 turns to the end of every Dialogue (8 -> 10): a finished stage stays finished.
+const ADDED_DIALOGUE_TURNS = 2;
 // v7 replaced Hebrew → English with a longer Dialogue: saved answers there start over.
 // v6 put English → Hebrew before Hebrew → English (the two translation parts swapped).
 // v5 added the "Question Words" part (word meanings) at the start of stage 1.
@@ -2008,7 +2105,24 @@ function migrateProgress(data) {
   }
   if (!(data.v >= 5)) migrateToV5(data);
   if (!(data.v >= 6)) migrateToV6(data);
-  migrateToV7(data);
+  if (!(data.v >= 7)) migrateToV7(data);
+  migrateToV8(data);
+}
+
+function migrateToV8(data) {
+  const oldEnd = s => {
+    const st = stages[s];
+    if (!st || st.unseen || !st.storyCount) return Infinity;
+    return st.questions.length - ADDED_DIALOGUE_TURNS;
+  };
+  const grow = (s, i) => typeof i === "number" && i === oldEnd(s) ? i + ADDED_DIALOGUE_TURNS : i;
+  if (typeof data.stageIndex === "number") data.current = grow(data.stageIndex, data.current);
+  if (data.stageProgress && typeof data.stageProgress === "object") {
+    for (const s of Object.keys(data.stageProgress)) data.stageProgress[s] = grow(Number(s), data.stageProgress[s]);
+  }
+  for (const [k, v] of Object.entries(data.sectionProgress || {})) {
+    data.sectionProgress[k] = grow(Number(k.split(":")[0]), v);
+  }
 }
 
 // Hebrew → English is gone and the Dialogue after it was rewritten: whatever was
@@ -2534,7 +2648,9 @@ document.getElementById("homeBtn").onclick = goHome;
 // in a row are enough, at any speed; a mistake starts the count again.
 const ADAPT_STREAK = 4;
 const ADAPT_TRANSLATE_STREAK = 3;
-const ADAPT_TYPES = ["word", "mc", "order", "pick", "translate", "speak"];
+// The Dialogue: 5 correct turns end it, each mistake adds a turn, at most its 10 turns.
+const ADAPT_DIALOGUE_STREAK = 5;
+const ADAPT_TYPES = ["word", "mc", "order", "pick", "translate", "speak", "dialogue"];
 let questionShownAt = Date.now();
 let adaptStreak = {};   // "stage:sectionStart" -> correct quick answers so far
 let adaptMisses = {};   // "stage:sectionStart" -> wrong answers (each adds 1 to the target)
@@ -2548,6 +2664,7 @@ function adaptTimeLimit(q) {
     case "order": return Infinity; // word order is not timed
     case "translate": return 25;
     case "speak": return 30;
+    case "dialogue": return Infinity; // writing or saying a whole line is not timed
   }
   return 0;
 }
@@ -2577,7 +2694,8 @@ function trackAdaptive(points, answeredBefore) {
   }
 
   const end = sec.start + sec.len;
-  const needed = isTranslate ? ADAPT_TRANSLATE_STREAK : ADAPT_STREAK + (adaptMisses[key] || 0);
+  const base = q.type === "dialogue" ? ADAPT_DIALOGUE_STREAK : ADAPT_STREAK;
+  const needed = isTranslate ? ADAPT_TRANSLATE_STREAK : base + (adaptMisses[key] || 0);
   if ((adaptStreak[key] || 0) < needed || current + 1 >= end) return;
   const next = sections[idx + 1];
   adaptJump = { to: end, label: next ? next.label : null };
@@ -2607,7 +2725,8 @@ function advance() {
   render();
   if (from && current >= from.start + from.len) {
     const next = sections.find(s => s.start === current);
-    celebrateSection(from, next);
+    if (current >= stages[stageIndex].questions.length) celebrateStage();
+    else celebrateSection(from, next);
   }
 }
 
@@ -2671,14 +2790,103 @@ function celebrateSection(sec, next) {
   setTimeout(close, 2800);
 }
 
+// --- End of a stage's practice: fireworks, a trophy, the score counting up ---------
+function playFinaleMusic() {
+  const notes = [[392, 0, .16], [523.25, 150, .16], [659.25, 300, .16], [783.99, 450, .3], [659.25, 760, .14], [783.99, 900, .14],
+    [1046.5, 1050, .7], [1318.5, 1060, .7], [1568, 1070, .8]];
+  notes.forEach(([f, t, d]) => setTimeout(() => playTone(f, f * 1.004, d, "triangle", 0.2), t));
+  // firework pops with the bursts
+  [1700, 2300, 2900, 3500].forEach(t => setTimeout(() => playTone(1400, 180, 0.25, "sawtooth", 0.05), t));
+}
+
+function celebrateStage() {
+  document.querySelector(".celebrate")?.remove();
+  document.querySelector(".finale")?.remove();
+  const stage = stages[stageIndex];
+  const total = stage.questions.length;
+  let got = 0;
+  for (let i = 0; i < total; i++) got += results[stageIndex + ":" + i] ? 1 : 0;
+  const ratio = total ? got / total : 1;
+  const stars = ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : 1;
+  const cheer = ratio === 1 ? "מושלם!" : ratio >= 0.8 ? "אלופים!" : ratio >= 0.6 ? "כל הכבוד!" : "סיימתם את התרגול!";
+  const dlg = getSections(stage).find(s => s.label === "Dialogue");
+  let talkOk = 0, talkTurns = 0;
+  if (dlg) for (let i = dlg.start; i < dlg.start + dlg.len; i++) {
+    const k = stageIndex + ":" + i;
+    if (k in results) { talkTurns++; talkOk += results[k] ? 1 : 0; }
+  }
+  const colors = ["#ffd257", "#ff6b8b", "#6be3ff", "#a98bff", "#7dffa1", "#ffa24c", "#ffffff"];
+  const pick = () => colors[Math.floor(Math.random() * colors.length)];
+  const bursts = [[22, 28, 1.0], [76, 22, 1.6], [50, 14, 2.2], [15, 62, 2.8], [84, 58, 3.4], [38, 30, 4.2], [64, 40, 4.9]].map(([x, y, d]) => {
+    const c = pick(), c2 = pick();
+    const sparks = Array.from({ length: 34 }, (_, n) => {
+      const a = (n / 34) * Math.PI * 2 + Math.random() * .2;
+      const dist = 70 + Math.random() * 90;
+      return `<i style="--x:${(Math.cos(a) * dist).toFixed(0)}px;--y:${(Math.sin(a) * dist).toFixed(0)}px;--c:${n % 3 ? c : c2};--d:${(d + Math.random() * .08).toFixed(2)}s"></i>`;
+    }).join("");
+    return `<div class="finale-burst" style="left:${x}%;top:${y}%"><b style="--d:${d}s"></b>${sparks}</div>`;
+  }).join("");
+  const fall = Array.from({ length: 70 }, () => [
+    `left:${(Math.random() * 100).toFixed(1)}%`, `--w:${(6 + Math.random() * 7).toFixed(0)}px`, `background:${pick()}`,
+    `--t:${(3.5 + Math.random() * 3).toFixed(2)}s`, `--d:${(.8 + Math.random() * 4).toFixed(2)}s`,
+    `--s:${(Math.random() * 120 - 60).toFixed(0)}px`, `--r:${(Math.random() * 1440 - 720).toFixed(0)}deg`,
+    Math.random() < .3 ? "border-radius:50%" : ""].join(";")).map(st => `<i style="${st}"></i>`).join("");
+
+  const el = document.createElement("div");
+  el.className = "finale";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-label", "התרגול הושלם");
+  el.innerHTML = `
+    <div class="finale-rays" aria-hidden="true"></div>
+    <div class="finale-sky" aria-hidden="true">${bursts}<div class="finale-fall">${fall}</div></div>
+    <div class="finale-card" dir="rtl">
+      <div class="finale-trophy" aria-hidden="true">🏆</div>
+      <div class="finale-stars" aria-label="${stars} כוכבים">${[1, 2, 3].map(n => `<span class="${n <= stars ? "on" : ""}" style="--i:${n}">★</span>`).join("")}</div>
+      <div class="finale-cheer">${cheer}</div>
+      <div class="finale-stage">התרגול של שלב ${stageIndex + 1} הושלם · <span dir="ltr">${escapeHtml(stage.title)}</span></div>
+      <div class="finale-score" dir="ltr"><span id="finaleCount">0</span><small> / ${total}</small></div>
+      <div class="finale-stats">
+        <div style="--i:0"><strong>${Math.round(ratio * 100)}%</strong>הצלחה</div>
+        ${talkTurns ? `<div style="--i:1"><strong dir="ltr">${talkOk} / ${talkTurns}</strong>תורות בשיחה</div>` : ""}
+        ${bestStreakThisStage ? `<div style="--i:2"><strong>🔥 ${bestStreakThisStage}</strong>הרצף הכי ארוך</div>` : ""}
+      </div>
+      <button class="finale-go" type="button">המשך ←</button>
+    </div>`;
+  document.body.appendChild(el);
+  playFinaleMusic();
+
+  // The score counts up while the trophy lands.
+  const counter = el.querySelector("#finaleCount");
+  const startAt = performance.now() + 1400, length = 1300;
+  const tick = now => {
+    if (!el.isConnected) return;
+    const p = Math.min(1, Math.max(0, (now - startAt) / length));
+    counter.textContent = Math.round(got * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  const close = () => {
+    if (el.classList.contains("out")) return;
+    el.classList.add("out");
+    setTimeout(() => el.remove(), 500);
+  };
+  el.querySelector(".finale-go").onclick = close;
+  el.querySelector(".finale-go").focus({ preventScroll: true });
+  el.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+}
+
 // --- Answer feedback: streak counter and a cheerful strip under the question ---
 let streak = 0;
 const CHEERS = [["🎉", "מעולה!"], ["⭐", "בול!"], ["🙌", "יש!"], ["💪", "חזק!"], ["🎯", "פגיעה בול!"], ["✨", "יפה מאוד!"], ["😎", "בדיוק ככה!"]];
 const NUDGES = [["🤏", "כמעט!"], ["💡", "לא נורא, לומדים!"], ["🙂", "קרוב!"], ["🌱", "עוד רגע זה שלך"]];
 
+let bestStreakThisStage = 0, bestStreakStage = -1;
 function updateStreak(points, answeredBefore) {
   if (answeredBefore) return;
   streak = points > 0 ? streak + 1 : 0;
+  if (bestStreakStage !== stageIndex) { bestStreakStage = stageIndex; bestStreakThisStage = 0; }
+  bestStreakThisStage = Math.max(bestStreakThisStage, streak);
   paintStreak(true);
 }
 
@@ -2773,7 +2981,7 @@ function render() {
   const atHome = view === "home" && stages.length > 1;
   if (unseenReading && (atHome || !stages[stageIndex].unseen)) stopReadAloud();
   if (podcastPlayer && (atHome || stages[stageIndex].kind !== "podcast")) podcastPlayer.destroy();
-  if (atHome && window.speechSynthesis) speechSynthesis.cancel();
+  if (atHome) stopDialogueVoice();
   stageProgress[stageIndex] = current;
   saveProgress();
   document.getElementById("homeView").hidden = !atHome;
@@ -3702,7 +3910,26 @@ function renderFreeChat(stage, topicIndex) {
 // - the partner asked: short answers and Didn't/Doesn't stages check their grammar,
 //   the other stages accept any answer in English.
 const ANSWER_CHECK_STAGES = ["shortAnswers", "negatives"];
-function checkDialogueTurn(q, stage, tokens) {
+const REACTION_WORDS = new Set(["yes", "yeah", "yep", "ok", "okay", "sure", "cool", "nice", "great", "good", "oh", "ah", "wow",
+  "hi", "hello", "hey", "thanks", "thank", "you", "me", "too", "i", "see", "really", "alright", "right", "fine", "so", "and",
+  "well", "of", "course", "that's", "thats", "sounds", "awesome", "no", "hmm", "um", "interesting", "lovely", "sweet", "fun"]);
+// A short reaction may come before the question; only the question is checked.
+function questionPart(tokens, raw, want) {
+  // A sentence or clause of its own: "Nice dog! Is this your dog?"
+  const clauses = String(raw || "").split(/[,.!?;]+/).map(tokenize).filter(c => c.length);
+  const at = clauses.findIndex(c => c[0] === want);
+  if (at > 0) return clauses.slice(at).flat();
+  // Said without punctuation, a reaction then the question: "nice dog is this your dog".
+  const w = tokens.indexOf(want);
+  const asks = ["who", "what", "where", "when", "why", "how", "which", "whose", "do", "does", "did", "is", "are", "am", "can"];
+  if (w > 0 && w <= 2 && REACTION_WORDS.has(tokens[0]) && !tokens.slice(0, w).some(t => asks.includes(t))) return tokens.slice(w);
+  // Or only reaction words first: "yes ok what is your name".
+  let i = 0;
+  while (i < tokens.length - 1 && REACTION_WORDS.has(tokens[i])) i++;
+  return tokens.slice(i);
+}
+
+function checkDialogueTurn(q, stage, tokens, raw) {
   if (q.theyAsk) {
     if (ANSWER_CHECK_STAGES.includes(stage.dialogueGrammar)) {
       const r = GRAMMAR_CHECKERS[stage.dialogueGrammar](tokens, q.theyAsk);
@@ -3714,8 +3941,9 @@ function checkDialogueTurn(q, stage, tokens) {
   }
   const grammar = ANSWER_CHECK_STAGES.includes(stage.dialogueGrammar) ? "didDo" : stage.dialogueGrammar;
   const checker = GRAMMAR_CHECKERS[grammar] || checkQuestionWords;
-  let result = checker(tokens);
   const want = q.display && tokenize(q.display)[0];
+  tokens = questionPart(tokens, raw, want);
+  let result = checker(tokens);
   if (result.ok && want && (QUESTION_WORDS.has(want) || AUX_WORDS.has(want)) && tokens[0] !== want) {
     result = { ok: false, note: `כאן צריך לשאול עם "${cap(want)}" — למשל: ${q.display}` };
   } else if (!result.ok && q.display) {
@@ -3730,9 +3958,69 @@ let dialogueToSay = "";
 function dialogueVoiceOn() {
   try { return localStorage.getItem(DIALOGUE_VOICE_KEY) !== "off"; } catch (e) { return true; }
 }
-function sayDialogue(text) {
-  if (text && dialogueVoiceOn()) speak(text, 0.9);
+// The lines are recorded in the voice chat's Israeli accent (dialogue-audio/,
+// made by local/make-dialogue-audio.js); a line without a clip, or a clip that
+// won't play, is read by the browser's voice.
+let dialogueClips = null;
+const dialogueAudio = new Audio();
+let sayToken = 0;
+function loadDialogueClips() {
+  if (!dialogueClips) dialogueClips = fetch("dialogue-audio/index.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  return dialogueClips;
 }
+function stopDialogueVoice() {
+  sayToken++;
+  dialogueAudio.pause();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+function playClip(src, token) {
+  return new Promise(resolve => {
+    dialogueAudio.onended = () => resolve(true);
+    dialogueAudio.onerror = () => resolve(false);
+    dialogueAudio.onpause = () => { if (token !== sayToken) resolve(true); };
+    dialogueAudio.src = src;
+    dialogueAudio.play().catch(e => resolve(e && e.name === "NotAllowedError" ? "blocked" : false));
+  });
+}
+// Chrome makes no sound before the first tap on the page: what was blocked is
+// said on the next tap or key instead.
+let blockedSay = null;
+function sayAfterTap(lines, token) {
+  if (blockedSay) return;
+  blockedSay = () => {
+    document.removeEventListener("pointerdown", blockedSay, true);
+    document.removeEventListener("keydown", blockedSay, true);
+    blockedSay = null;
+    if (token === sayToken) sayDialogue(lines);
+  };
+  document.addEventListener("pointerdown", blockedSay, true);
+  document.addEventListener("keydown", blockedSay, true);
+}
+async function sayDialogue(lines) {
+  // Not stopDialogueVoice(): speak() cancels the browser voice itself, with the
+  // short wait Chrome needs (speech sent right after cancel() is often dropped).
+  sayToken++;
+  dialogueAudio.pause();
+  lines = lines.filter(Boolean);
+  if (!lines.length || !dialogueVoiceOn() || settings.muted) return;
+  const token = sayToken;
+  const clips = await loadDialogueClips();
+  for (let i = 0; i < lines.length; i++) {
+    if (token !== sayToken) return;
+    const clip = clips[lines[i]];
+    if (clip) {
+      const played = await playClip("dialogue-audio/" + clip, token);
+      if (played === true) continue;
+      if (played === "blocked") { if (token === sayToken) sayAfterTap(lines.slice(i), token); return; }
+    }
+    if (token !== sayToken) return;
+    speak(lines.slice(i).join(" "), 0.9);
+    const utter = speakUtter;
+    if (utter) utter.addEventListener("error", e => { if (e.error === "not-allowed" && token === sayToken) sayAfterTap(lines.slice(i), token); });
+    return;
+  }
+}
+loadDialogueClips();
 
 function renderDialogueQuestion(q, stage, logKey) {
   const voiceBtn = document.getElementById("dialogueVoice");
@@ -3745,11 +4033,11 @@ function renderDialogueQuestion(q, stage, logKey) {
   voiceBtn.onclick = () => {
     const on = !dialogueVoiceOn();
     try { localStorage.setItem(DIALOGUE_VOICE_KEY, on ? "on" : "off"); } catch (e) {}
-    if (!on && window.speechSynthesis) speechSynthesis.cancel();
+    if (!on) stopDialogueVoice();
     drawVoice();
   };
   // Say what is new on screen: the reply to the last answer and the partner's question.
-  sayDialogue([dialogueToSay, q.theyAsk].filter(Boolean).join(" "));
+  sayDialogue([dialogueToSay, q.theyAsk]);
   dialogueToSay = "";
 
   const input = document.getElementById("translateInput");
@@ -3767,7 +4055,7 @@ function renderDialogueQuestion(q, stage, logKey) {
     if (!btn.isConnected) return; // left the question while waiting
 
     const tokens = tokenize(raw);
-    let result = aiResult ? { ok: aiResult.ok, note: aiResult.note } : checkDialogueTurn(q, stage, tokens);
+    let result = aiResult ? { ok: aiResult.ok, note: aiResult.note } : checkDialogueTurn(q, stage, tokens, raw);
     // The partner's line is written in the script, so the next turn follows from it;
     // an AI reply is used only for a turn without one.
     const scripted = (q.yesReply || q.noReply) ? (tokens[0] === "no" ? q.noReply : q.yesReply) : q.reply;
@@ -3790,7 +4078,7 @@ function renderDialogueQuestion(q, stage, logKey) {
       dialogueToSay = reply || "";
       advance();
       // The last turn of the part: nothing renders after it to say the reply.
-      if (dialogueToSay) { sayDialogue(dialogueToSay); dialogueToSay = ""; }
+      if (dialogueToSay) { sayDialogue([dialogueToSay]); dialogueToSay = ""; }
     };
     btn.onclick = go;
     if (result.ok) startAutoNext(btn, go);
