@@ -2075,7 +2075,9 @@ let speakScores = {};
 let results = {};
 let dialogueLogStart = {};
 let autoNextTimer = null;
-const AUTO_NEXT_SECONDS = 3;
+// After a correct answer the next question comes up right away: just long
+// enough to see the answer turn green and hear the sound.
+const AUTO_NEXT_DELAY_MS = 500;
 
 const STORAGE_KEY = PAGE_MODE === "podcast" ? "podcastPageProgress" : "questionWordsQuizProgress";
 
@@ -2936,21 +2938,16 @@ function showRetryButton(beside) {
 }
 
 function clearAutoNext() {
-  if (autoNextTimer) { clearInterval(autoNextTimer); autoNextTimer = null; }
+  if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
 }
 
-// After a correct answer, count down on the Next button and move on by itself.
+// After a correct answer, move straight on to the next question.
 function startAutoNext(btn, go) {
   clearAutoNext();
-  const label = btn.textContent;
-  let left = AUTO_NEXT_SECONDS;
-  const paint = () => { btn.textContent = `${label} (${left})`; };
-  paint();
-  autoNextTimer = setInterval(() => {
-    if (!btn.isConnected) return clearAutoNext();
-    if (--left <= 0) { clearAutoNext(); go(); }
-    else paint();
-  }, 1000);
+  autoNextTimer = setTimeout(() => {
+    autoNextTimer = null;
+    if (btn.isConnected) go();
+  }, AUTO_NEXT_DELAY_MS);
 }
 
 function goBack() {
