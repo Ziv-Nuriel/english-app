@@ -554,6 +554,7 @@
     background: var(--correct-bg);
     color: var(--correct);
   }
+  .translate-input.noted { border-color: var(--highlight); }
   .translate-input.wrong {
     border-color: var(--wrong);
     background: var(--wrong-bg);
@@ -1497,6 +1498,7 @@
   }
   .fb.good { background: var(--correct-bg); }
   .fb.bad { background: var(--wrong-bg); }
+  .fb.note { background: color-mix(in srgb, var(--highlight) 13%, transparent); }
   .fb-emoji { font-size: 2rem; line-height: 1; flex: none; animation: pop .5s cubic-bezier(.2, 1.8, .4, 1) .05s both; }
   .fb-title { font-weight: 800; font-size: 1.15rem; }
   .fb.good .fb-title { color: var(--correct); }
@@ -2498,6 +2500,12 @@ function playWrongSound() {
   playTone(220, 110, 0.32, "sawtooth", 0.15);
 }
 
+// A soft, neutral two-note sound for a note in the Dialogue (not a "wrong" buzz).
+function playNoteSound() {
+  playTone(523.25, 523.25, 0.13, "sine", 0.07);
+  setTimeout(() => playTone(587.33, 587.33, 0.18, "sine", 0.06), 130);
+}
+
 // Word-order drill: a quick rising "pop" when a word goes into the sentence,
 // a softer falling one when it is taken back out.
 function playWordAddSound() {
@@ -2927,6 +2935,13 @@ function paintStreak(bump) {
 }
 
 // body: HTML shown under the title (the right answer, a grammar note...).
+function showNote(body) {
+  // English inside the Hebrew note keeps its own direction ("What is your name?", not "?What is your name").
+  body = String(body).replace(/[A-Za-z][A-Za-z0-9'’ ,]*[A-Za-z0-9'’]?[?.!]*/g, m => `<bdi dir="ltr">${m}</bdi>`);
+  document.getElementById("hint").innerHTML =
+    `<div class="fb note"><span class="fb-emoji" aria-hidden="true">💬</span><div><div class="fb-body">${body}</div></div></div>`;
+}
+
 function showFeedback(ok, body) {
   const [emoji, title] = ok && streak >= 3 ? ["🔥", `${streak} ברצף!`]
     : (ok ? CHEERS : NUDGES)[Math.floor(Math.random() * (ok ? CHEERS : NUDGES).length)];
@@ -3175,6 +3190,10 @@ function render() {
   if (q.type === "dialogue") {
     const logKey = stageIndex + ":" + (q.thread || "story");
     const sec = sections.find(s => current >= s.start && current < s.start + s.len) || sections[sections.length - 1];
+    // Coming into the Dialogue from outside starts the conversation from its first
+    // turn: the earlier part of it is not on screen, so going on from the middle
+    // looked like a new start that ended after a few turns.
+    if (cameFromDialogue !== stageIndex + ":" + sec.start && current !== sec.start) { current = sec.start; render(); return; }
     if (current === sec.start) dialogueLog[logKey] = [];
     // Coming into the Dialogue (not a retry or the next turn): the 5 correct answers
     // are counted from here, and from the first turn it starts over.
@@ -4258,12 +4277,18 @@ function renderDialogueQuestion(q, stage, logKey) {
 
     btn.disabled = false;
     if (hintBtn) hintBtn.disabled = true;
-    input.classList.add(result.ok ? "correct" : "wrong");
-    if (result.ok) playCorrectSound();
-    else playWrongSound();
     const withHint = result.ok && hintLevel > 0;
     award(result.ok && !withHint ? 1 : 0);
-    showFeedback(result.ok, withHint ? "💡 נכון! אבל עם רמז זה לא נספר — נוסיף עוד תור." : result.ok ? "" : `💬 ${result.note}`);
+    if (result.ok) {
+      input.classList.add("correct");
+      playCorrectSound();
+      showFeedback(true, withHint ? "💡 נכון! אבל עם רמז זה לא נספר — נוסיף עוד תור." : "");
+    } else {
+      // Not "wrong": a calm note and a neutral sound (it still adds a turn).
+      input.classList.add("noted");
+      playNoteSound();
+      showNote(result.note);
+    }
 
     btn.textContent = "Next →";
     btn.classList.remove("check");
