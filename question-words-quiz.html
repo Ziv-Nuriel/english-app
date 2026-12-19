@@ -460,6 +460,16 @@
     border-radius: 4px;
   }
 
+  .dialogue-hint-btn {
+    margin-inline-start: .4rem; padding: .15rem .6rem; border-radius: 999px; border: 1px solid var(--rule);
+    background: var(--card); color: var(--ink-soft); font: inherit; font-size: .85rem; cursor: pointer; vertical-align: middle;
+  }
+  .dialogue-hint-btn:hover:not(:disabled) { border-color: var(--highlight); color: var(--ink); }
+  .dialogue-hint-btn:disabled { opacity: .55; cursor: default; }
+  .dialogue-hint {
+    margin: -.3rem 0 .8rem; padding: .45rem .8rem; border-radius: 10px; background: color-mix(in srgb, var(--highlight) 14%, transparent);
+    font-weight: 600; color: var(--ink); text-align: left;
+  }
   .dialogue-voice {
     display: block; margin: 0 0 .6rem auto; padding: .3rem .8rem;
     font: inherit; font-size: .85rem; border-radius: 999px; cursor: pointer;
@@ -1697,15 +1707,15 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "How often do you exercise?", answers: ["כמה פעמים אתה מתאמן", "כמה פעמים את מתאמנת", "באיזה תדירות אתה מתאמן", "באיזו תדירות את מתאמנת"], display: "כמה פעמים אתה מתאמן?" },
       { type: "translate", direction: "toHebrew", prompt: "Who is your best friend?", answers: ["מי החבר הכי טוב שלך", "מי החברה הכי טובה שלך"], display: "מי החבר הכי טוב שלך?" },
       { type: "translate", direction: "toHebrew", prompt: "Whose idea was this?", answers: ["של מי היה הרעיון הזה"], display: "של מי היה הרעיון הזה?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו מה השם שלו.", display: "What is your name?", reply: "My name is Dan. I'm your new neighbor." },
-      { type: "dialogue", thread: "story", theyAsk: "What is your name?", instruction: "ענו לו מה השם שלכם.", reply: "Nice to meet you! Do you want to know where I'm from?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו מאיפה הוא.", display: "Where are you from?", reply: "I'm from Haifa. And I have a dog. Do you want to know his name?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו מה השם של הכלב.", display: "What is his name?", reply: "His name is Max. He is three years old." },
-      { type: "dialogue", thread: "story", theyAsk: "Where do you work?", instruction: "ענו לו איפה אתם עובדים (או לומדים).", reply: "Cool! I work in a café. Ask me what my favorite coffee is!" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו מה הקפה האהוב עליו.", display: "What is your favorite coffee?", reply: "I love black coffee with no sugar." },
-      { type: "dialogue", thread: "story", theyAsk: "How do you like your coffee?", instruction: "ענו לו איך אתם אוהבים את הקפה (או שאתם לא שותים קפה).", reply: "Good choice! Come to my café some time. Do you want to know when it opens?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו מתי בית הקפה נפתח.", display: "When does the café open?", reply: "It opens at seven in the morning. Ask me where it is!" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו איפה בית הקפה.", display: "Where is the café?", reply: "It's on Herzl Street, next to the bank." },
+      { type: "dialogue", thread: "story", instruction: "אתם עוד לא יודעים מי הוא — תגלו את השם שלו.", display: "What is your name?", accept: ["What's your name?"], reply: "My name is Dan. I'm your new neighbor." },
+      { type: "dialogue", thread: "story", theyAsk: "What is your name?", instruction: "ענו לו מה השם שלכם.", reply: "Nice to meet you! I'm not from here, I just moved in. Go on, ask me!" },
+      { type: "dialogue", thread: "story", instruction: "הוא לא מכאן — תגלו מאיזו עיר הוא.", display: "Where are you from?", accept: ["What city are you from?", "Which city are you from?", "Where do you come from?"], reply: "I'm from Haifa. And I have a dog. He's so cute! Do you want to ask me about him?" },
+      { type: "dialogue", thread: "story", instruction: "יש לו כלב — תגלו איך לקרוא לכלב כשפוגשים אותו.", display: "What is his name?", accept: ["What's his name?", "What is your dog's name?", "What is the dog's name?", "What's your dog's name?"], reply: "His name is Max. He is three years old." },
+      { type: "dialogue", thread: "story", theyAsk: "Where do you work?", instruction: "ענו לו איפה אתם עובדים (או לומדים).", reply: "Cool! I work in a café. I drink coffee all day! Anything you want to know?" },
+      { type: "dialogue", thread: "story", instruction: "הוא שותה קפה כל היום — תבררו איזה קפה הוא הכי אוהב.", display: "What is your favorite coffee?", accept: ["What's your favorite coffee?", "What coffee do you like?", "Which coffee do you like?", "What kind of coffee do you like?", "Which coffee is your favorite?"], reply: "I love black coffee with no sugar." },
+      { type: "dialogue", thread: "story", theyAsk: "How do you like your coffee?", instruction: "ענו לו איך אתם אוהבים את הקפה (או שאתם לא שותים קפה).", reply: "Good choice! Come to my café some time. What do you want to know about it?" },
+      { type: "dialogue", thread: "story", instruction: "אתם רוצים לבוא לבית הקפה — תבררו מאיזו שעה אפשר להגיע.", display: "When does the café open?", accept: ["When does it open?", "What time does the café open?", "What time does it open?", "When is the café open?", "When do you open?", "What time do you open?"], reply: "It opens at seven in the morning. Any more questions?" },
+      { type: "dialogue", thread: "story", instruction: "אתם לא יודעים איך להגיע לשם — תבררו את המיקום.", display: "Where is the café?", accept: ["Where is it?", "Where is your café?", "Where's the café?", "Where's your café?"], reply: "It's on Herzl Street, next to the bank." },
       { type: "dialogue", thread: "story", theyAsk: "What time do you wake up?", instruction: "ענו לו באיזו שעה אתם קמים בבוקר.", reply: "Great! So come for coffee before work. See you there!" }
     ]
   },
@@ -1755,15 +1765,15 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "Are your parents strict?", answers: ["ההורים שלך מחמירים", "ההורים שלך קפדנים"], display: "ההורים שלך מחמירים?" },
       { type: "translate", direction: "toHebrew", prompt: "Do you two get along?", answers: ["אתם שניכם מסתדרים", "אתם מסתדרים"], display: "אתם שניכם מסתדרים?" },
       { type: "translate", direction: "toHebrew", prompt: "Are we allowed to swim here?", answers: ["מותר לנו לשחות כאן"], display: "מותר לנו לשחות כאן?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא חדשה כאן.", display: "Are you new here?", reply: "Yes, I am. It's my first day." },
-      { type: "dialogue", thread: "story", theyAsk: "Are you new here too?", instruction: "ענו לה אם גם אתם חדשים כאן.", reply: "I see. I don't know many people here yet. Do you want to know where I live?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא גרה קרוב.", display: "Do you live near here?", reply: "Yes, I do. I live near the big park." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא גרה לבד.", display: "Do you live alone?", reply: "No, I live with my sister. She is a doctor." },
-      { type: "dialogue", thread: "story", theyAsk: "Do you have brothers or sisters?", instruction: "ענו לה אם יש לכם אחים או אחיות.", reply: "That's nice! I'm going to lunch soon. Ask me if I'm hungry!" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא רעבה.", display: "Are you hungry?", reply: "Yes, very! There's a good pizza place near here." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא רוצה לאכול איתכם.", display: "Do you want to eat with me?", reply: "Sure, I'd love to!" },
-      { type: "dialogue", thread: "story", theyAsk: "Are you ready to go?", instruction: "ענו לה אם אתם מוכנים ללכת.", reply: "Great, let's go! Ask me if I like pizza with olives." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא אוהבת פיצה עם זיתים.", display: "Do you like pizza with olives?", reply: "Yes, I do! It's my favorite." },
+      { type: "dialogue", thread: "story", instruction: "אתם לא זוכרים אותה מהכיתה — תבדקו אם זה היום הראשון שלה.", display: "Are you new here?", accept: ["Are you new?", "Are you a new student?", "Are you new in this class?", "Are you new in this school?"], reply: "Yes, I am. It's my first day." },
+      { type: "dialogue", thread: "story", theyAsk: "Are you new here too?", instruction: "ענו לה אם גם אתם חדשים כאן.", reply: "I see. I don't know many people here yet. Go ahead, ask me something!" },
+      { type: "dialogue", thread: "story", instruction: "תבדקו אם היא גרה באזור של בית הספר.", display: "Do you live near here?", accept: ["Do you live near the school?", "Do you live nearby?", "Do you live close to here?", "Do you live close?", "Do you live in this area?"], reply: "Yes, I do. I live near the big park. What else do you want to know?" },
+      { type: "dialogue", thread: "story", instruction: "תבדקו אם מישהו גר איתה בבית.", display: "Do you live alone?", accept: ["Do you live with your family?", "Do you live with your parents?", "Do you live with someone?", "Do you live with anyone?"], reply: "No, I live with my sister. She is a doctor." },
+      { type: "dialogue", thread: "story", theyAsk: "Do you have brothers or sisters?", instruction: "ענו לה אם יש לכם אחים או אחיות.", reply: "That's nice! Oh, it's almost lunch time, and I didn't eat breakfast. Do you have a question for me?" },
+      { type: "dialogue", thread: "story", instruction: "היא לא אכלה כל הבוקר — תבדקו איך היא מרגישה עכשיו.", display: "Are you hungry?", accept: ["Are you very hungry?", "Do you want to eat?", "Do you want something to eat?"], reply: "Yes, very! There's a good pizza place near here. Any ideas?" },
+      { type: "dialogue", thread: "story", instruction: "תציעו לה ללכת לאכול ביחד.", display: "Do you want to eat with me?", accept: ["Do you want to eat together?", "Do you want to come with me?", "Do you want to go with me?", "Do you want to have lunch with me?", "Do you want to eat lunch with me?", "Do you want to go together?"], reply: "Sure, I'd love to!" },
+      { type: "dialogue", thread: "story", theyAsk: "Are you ready to go?", instruction: "ענו לה אם אתם מוכנים ללכת.", reply: "Great, let's go! I know what I want on my pizza. Can you guess?" },
+      { type: "dialogue", thread: "story", instruction: "תנחשו אם היא אוהבת זיתים על הפיצה.", display: "Do you like pizza with olives?", accept: ["Do you like olives?", "Do you want olives?", "Do you like olives on your pizza?", "Do you want pizza with olives?", "Do you want olives on your pizza?"], reply: "Yes, I do! It's my favorite." },
       { type: "dialogue", thread: "story", theyAsk: "Do you like olives?", instruction: "ענו לה אם אתם אוהבים זיתים.", reply: "OK! Let's order a big pizza." }
     ]
   },
@@ -1813,15 +1823,15 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "Is she busy right now?", answers: ["היא עסוקה כרגע"], display: "היא עסוקה כרגע?" },
       { type: "translate", direction: "toHebrew", prompt: "Am I invited too?", answers: ["גם אני מוזמן", "גם אני מוזמנת"], display: "גם אני מוזמן?" },
       { type: "translate", direction: "toHebrew", prompt: "Is this the last one?", answers: ["זה האחרון", "זאת האחרונה"], display: "זה האחרון?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו על עצמכם — אם אתם מאחרים.", display: "Am I late?", reply: "No, you're not. The party just started." },
-      { type: "dialogue", thread: "story", instruction: "מצביעים על בחורה ושואלים אם היא אחותו.", display: "Is she your sister?", reply: "Yes, she is. Her name is Shira. It's her birthday today." },
-      { type: "dialogue", thread: "story", theyAsk: "Is this your first time here?", instruction: "ענו לו אם זו הפעם הראשונה שלכם כאן.", reply: "Welcome! Look, there's a cake on the table. Ask me about it!" },
-      { type: "dialogue", thread: "story", instruction: "מצביעים על העוגה ושואלים אם זאת עוגת יום ההולדת.", display: "Is this the birthday cake?", reply: "Yes, it is. It's a chocolate cake. I made it!" },
-      { type: "dialogue", thread: "story", instruction: "מצביעים על כלב ושואלים אם הוא שלו.", display: "Is this your dog?", reply: "No, it's Shira's dog. He is very sweet." },
-      { type: "dialogue", thread: "story", theyAsk: "Is this your jacket on the chair?", instruction: "ענו לו אם זה המעיל שלכם.", reply: "OK, no problem. I'm going to the kitchen now. Ask me about the food!" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אם האוכל מוכן.", display: "Is the food ready?", reply: "Yes, it is. The pizza is on the table." },
-      { type: "dialogue", thread: "story", theyAsk: "Are you having fun?", instruction: "ענו לו אם אתם נהנים במסיבה.", reply: "I'm happy you came! Look, Shira is opening a big box. Ask me about it!" },
-      { type: "dialogue", thread: "story", instruction: "מצביעים על הקופסה הגדולה ושואלים אם היא ממנו.", display: "Is this box from you?", reply: "Yes, it is. It's a new bike!" },
+      { type: "dialogue", thread: "story", instruction: "הגעתם אחרי כולם — תבדקו אם הגעתם מאוחר מדי.", display: "Am I late?", accept: ["Am I too late?", "Am I very late?", "Am I the last one?"], reply: "No, you're not. The party just started. Look, everyone is here! Do you have a question about someone?" },
+      { type: "dialogue", thread: "story", instruction: "יש שם בחורה שדומה לו מאוד — תבדקו אם היא מהמשפחה שלו.", display: "Is she your sister?", accept: ["Is that your sister?", "Is this your sister?", "Is she from your family?", "Is she your cousin?"], reply: "Yes, she is. Her name is Shira. It's her birthday today." },
+      { type: "dialogue", thread: "story", theyAsk: "Is this your first time here?", instruction: "ענו לו אם זו הפעם הראשונה שלכם כאן.", reply: "Welcome! Look, there's a cake on the table. Go on, ask me about it!" },
+      { type: "dialogue", thread: "story", instruction: "על השולחן יש עוגה — תבדקו אם היא בשביל החגיגה של היום.", display: "Is this the birthday cake?", accept: ["Is it the birthday cake?", "Is that the birthday cake?", "Is this cake for Shira?", "Is the cake for Shira?", "Is this a birthday cake?", "Is this cake for the birthday?", "Is the cake for the party?"], reply: "Yes, it is. It's a chocolate cake. I made it! Oh, look under the table. What do you want to ask?" },
+      { type: "dialogue", thread: "story", instruction: "כלב קטן מתרוצץ ליד הרגליים שלכם — תבדקו אם הוא של ליאור.", display: "Is this your dog?", accept: ["Is that your dog?", "Is it your dog?", "Is the dog yours?", "Is this dog yours?", "Is he your dog?"], reply: "No, it's Shira's dog. He is very sweet." },
+      { type: "dialogue", thread: "story", theyAsk: "Is this your jacket on the chair?", instruction: "ענו לו אם זה המעיל שלכם.", reply: "OK, no problem. I'm going to the kitchen now. Hmm, something smells good... Any questions?" },
+      { type: "dialogue", thread: "story", instruction: "יש ריח טוב מהמטבח — תבדקו אם כבר אפשר לאכול.", display: "Is the food ready?", accept: ["Is the pizza ready?", "Is it ready?", "Is dinner ready?", "Is the food ready now?"], reply: "Yes, it is. The pizza is on the table." },
+      { type: "dialogue", thread: "story", theyAsk: "Are you having fun?", instruction: "ענו לו אם אתם נהנים במסיבה.", reply: "I'm happy you came! Look, Shira is opening a big box. What do you want to know?" },
+      { type: "dialogue", thread: "story", instruction: "שירה פותחת קופסה גדולה — תבדקו אם ליאור הביא אותה.", display: "Is this box from you?", accept: ["Is it from you?", "Is the box from you?", "Is that box from you?", "Is this your gift?", "Is this your present?", "Is it your gift?", "Is it your present?"], reply: "Yes, it is. It's a new bike!" },
       { type: "dialogue", thread: "story", theyAsk: "Is this your phone on the table?", instruction: "ענו לו אם זה הטלפון שלכם.", reply: "OK. Come, let's take a photo with Shira!" }
     ]
   },
@@ -1871,15 +1881,15 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "Did he lose his keys?", answers: ["הוא איבד את המפתחות שלו"], display: "הוא איבד את המפתחות שלו?" },
       { type: "translate", direction: "toHebrew", prompt: "Do they celebrate this holiday?", answers: ["הם חוגגים את החג הזה"], display: "הם חוגגים את החג הזה?" },
       { type: "translate", direction: "toHebrew", prompt: "Did you enjoy the trip?", answers: ["נהנית מהטיול"], display: "נהנית מהטיול?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא נהנתה בחופשה.", display: "Did you enjoy your vacation?", reply: "Yes, I did! Italy was amazing." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא אכלה פיצה.", display: "Did you eat pizza?", reply: "Of course! I ate pizza every day." },
-      { type: "dialogue", thread: "story", theyAsk: "Did you go on vacation this year?", instruction: "ענו לה אם נסעתם לחופשה השנה.", reply: "Nice! Do you want to know if I speak Italian now?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא מדברת איטלקית.", display: "Do you speak Italian?", reply: "Just a little. I took lessons before the trip." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא קנתה מתנות.", display: "Did you buy any gifts?", reply: "Yes, I did. I bought you something! Ask me what it is." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה מה זה.", display: "What is it?", reply: "It's a small bag from Rome." },
+      { type: "dialogue", thread: "story", instruction: "מאיה חזרה מחופשה — תבדקו אם היה לה כיף.", display: "Did you enjoy your vacation?", accept: ["Did you enjoy the trip?", "Did you enjoy Italy?", "Did you have fun?", "Did you like Italy?", "Did you have a good time?", "Did you have a good vacation?", "Did you like the trip?"], reply: "Yes, I did! Italy was amazing. And the food... wow! Go on, ask me!" },
+      { type: "dialogue", thread: "story", instruction: "האוכל באיטליה מפורסם — תבדקו אם היא טעמה את המאכל האיטלקי הכי ידוע.", display: "Did you eat pizza?", accept: ["Did you eat a lot of pizza?", "Did you eat pizza in Italy?", "Did you eat pasta?", "Did you try pizza?", "Did you have pizza?"], reply: "Of course! I ate pizza every day." },
+      { type: "dialogue", thread: "story", theyAsk: "Did you go on vacation this year?", instruction: "ענו לה אם נסעתם לחופשה השנה.", reply: "Nice! I learned something new on my trip, not only about food. Can you guess?" },
+      { type: "dialogue", thread: "story", instruction: "היא למדה משהו בטיול — תנחשו אם עכשיו היא מבינה את השפה שם.", display: "Do you speak Italian?", accept: ["Do you speak Italian now?", "Did you learn Italian?", "Do you know Italian?", "Do you understand Italian?"], reply: "Just a little. I took lessons before the trip. Oh, and I went shopping too! Any questions?" },
+      { type: "dialogue", thread: "story", instruction: "היא הלכה לקניות — תבדקו אם היא הביאה משהו לאנשים בבית.", display: "Did you buy any gifts?", accept: ["Did you buy gifts?", "Did you buy anything?", "Did you buy something?", "Did you buy presents?", "Did you bring gifts?", "Did you buy me something?", "Did you bring me something?", "Did you buy any presents?"], reply: "Yes, I did. I bought you something! It's in my bag. Do you have a question?" },
+      { type: "dialogue", thread: "story", instruction: "היא קנתה לכם משהו — תגלו מה יש בשקית.", display: "What is it?", accept: ["What did you buy?", "What did you buy me?", "What's in the bag?", "What is in the bag?", "What did you bring me?", "What's that?", "What is that?"], reply: "It's a small bag from Rome." },
       { type: "dialogue", thread: "story", theyAsk: "Do you like it?", instruction: "ענו לה אם אתם אוהבים את המתנה.", reply: "I'm so happy! I took a lot of photos too." },
-      { type: "dialogue", thread: "story", theyAsk: "Do you want to see my photos?", instruction: "ענו לה אם אתם רוצים לראות את התמונות.", reply: "OK! Here they are. Ask me if I took this one in Rome!" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותה אם היא צילמה את התמונה הזאת ברומא.", display: "Did you take this photo in Rome?", reply: "Yes, I did. It's the Colosseum." },
+      { type: "dialogue", thread: "story", theyAsk: "Do you want to see my photos?", instruction: "ענו לה אם אתם רוצים לראות את התמונות.", reply: "OK! Here they are. Look at this one! Do you want to ask me something about it?" },
+      { type: "dialogue", thread: "story", instruction: "יש תמונה של מבנה עתיק — תבדקו אם היא צילמה אותה בבירה של איטליה.", display: "Did you take this photo in Rome?", accept: ["Did you take it in Rome?", "Did you take this in Rome?", "Did you take this picture in Rome?", "Did you take that photo in Rome?"], reply: "Yes, I did. It's the Colosseum." },
       { type: "dialogue", thread: "story", theyAsk: "Do you want to go to Italy one day?", instruction: "ענו לה אם אתם רוצים לנסוע לאיטליה יום אחד.", reply: "You have to go! It's a beautiful place." }
     ]
   },
@@ -1929,15 +1939,15 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "You didn't answer my question.", answers: ["לא ענית על השאלה שלי"], display: "לא ענית על השאלה שלי." },
       { type: "translate", direction: "toHebrew", prompt: "This app doesn't work offline.", answers: ["האפליקציה הזאת לא עובדת אופליין", "האפליקציה הזאת לא עובדת בלי אינטרנט"], display: "האפליקציה הזאת לא עובדת אופליין." },
       { type: "translate", direction: "toHebrew", prompt: "I didn't notice the mistake.", answers: ["לא שמתי לב לטעות"], display: "לא שמתי לב לטעות." },
-      { type: "dialogue", thread: "story", theyAsk: "Did you sleep well last night?", instruction: "ענו שלא ישנתם טוב.", display: "No, I didn't sleep well.", reply: "Oh no, me too! Today was a bad day for me." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו מה קרה.", display: "What happened?", reply: "My car didn't start this morning." },
-      { type: "dialogue", thread: "story", theyAsk: "Did you take the bus today?", instruction: "ענו שלא נסעתם באוטובוס היום.", display: "No, I didn't take the bus.", reply: "Lucky you! The bus was very late." },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו אם הוא הגיע לעבודה בזמן.", display: "Did you get to work on time?", reply: "No, I didn't. My boss was angry." },
+      { type: "dialogue", thread: "story", theyAsk: "Did you sleep well last night?", instruction: "ענו שלא ישנתם טוב.", display: "No, I didn't sleep well.", reply: "Oh no, me too! Today was a really bad day for me. Go on, ask me!" },
+      { type: "dialogue", thread: "story", instruction: "לטום היה יום רע — תבררו מה הסיפור.", display: "What happened?", accept: ["What happened today?", "What happened to you?", "What went wrong?"], reply: "My car didn't start this morning." },
+      { type: "dialogue", thread: "story", theyAsk: "Did you take the bus today?", instruction: "ענו שלא נסעתם באוטובוס היום.", display: "No, I didn't take the bus.", reply: "Lucky you! The bus was very late. And my job starts at eight... Any questions?" },
+      { type: "dialogue", thread: "story", instruction: "העבודה שלו מתחילה בשמונה והאוטובוס איחר — תבדקו אם הוא הספיק להגיע.", display: "Did you get to work on time?", accept: ["Did you get there on time?", "Did you arrive on time?", "Did you get to work late?", "Did you come to work on time?", "Did you get to your job on time?", "Did you come late?"], reply: "No, I didn't. My boss was angry." },
       { type: "dialogue", thread: "story", theyAsk: "Does your boss get angry a lot?", instruction: "ענו שהבוס שלכם לא כועס הרבה.", display: "No, he doesn't get angry a lot.", reply: "You're lucky! My boss doesn't smile at all." },
-      { type: "dialogue", thread: "story", theyAsk: "Did you eat lunch today?", instruction: "ענו שלא אכלתם צהריים היום.", display: "No, I didn't eat lunch.", reply: "Me neither. I didn't have time. Do you want to ask me something?" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו אם הוא רוצה לאכול איתכם ארוחת ערב.", display: "Do you want to eat dinner with me?", reply: "Yes! That's the best idea today." },
-      { type: "dialogue", thread: "story", theyAsk: "Does your sister want to come too?", instruction: "ענו שאחותכם לא רוצה לבוא.", display: "No, she doesn't want to come.", reply: "OK, just the two of us. Ask me if I know a good place!" },
-      { type: "dialogue", thread: "story", instruction: "שאלו אותו אם הוא מכיר מקום טוב.", display: "Do you know a good place?", reply: "Yes, I do. There's a nice place near my house." },
+      { type: "dialogue", thread: "story", theyAsk: "Did you eat lunch today?", instruction: "ענו שלא אכלתם צהריים היום.", display: "No, I didn't eat lunch.", reply: "Me neither. I didn't have time. Now I'm really hungry! Do you have an idea?" },
+      { type: "dialogue", thread: "story", instruction: "שניכם לא אכלתם כל היום — תציעו לו לאכול ביחד בערב.", display: "Do you want to eat dinner with me?", accept: ["Do you want to eat with me?", "Do you want to have dinner with me?", "Do you want to eat together?", "Do you want to eat dinner together?", "Do you want to go out for dinner?", "Do you want to have dinner together?"], reply: "Yes! That's the best idea today." },
+      { type: "dialogue", thread: "story", theyAsk: "Does your sister want to come too?", instruction: "ענו שאחותכם לא רוצה לבוא.", display: "No, she doesn't want to come.", reply: "OK, just the two of us. Hmm, where can we go?" },
+      { type: "dialogue", thread: "story", instruction: "צריך למצוא מסעדה — תבדקו אם יש לו רעיון למקום.", display: "Do you know a good place?", accept: ["Do you know a good restaurant?", "Do you know a nice place?", "Do you know a place?", "Do you have an idea?", "Do you have a good place?", "Do you know a nice restaurant?"], reply: "Yes, I do. There's a nice place near my house." },
       { type: "dialogue", thread: "story", theyAsk: "Does your car work?", instruction: "ענו שהמכונית שלכם לא עובדת.", display: "No, my car doesn't work.", reply: "No problem, we can walk. See you at eight!" }
     ]
   },
@@ -1988,14 +1998,14 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "Yes, they did.", answers: ["כן, הם כן"], display: "כן, הם כן." },
       { type: "translate", direction: "toHebrew", prompt: "No, he doesn't.", answers: ["לא, הוא לא"], display: "לא, הוא לא." },
       { type: "dialogue", thread: "story", theyAsk: "Do you like the beach?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Me too! The sea is great in the summer.", noReply: "OK, maybe the mountains then." },
-      { type: "dialogue", thread: "story", theyAsk: "Did you go to the beach last summer?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Nice! I went a lot too.", noReply: "Then this summer we go together!" },
-      { type: "dialogue", thread: "story", instruction: "שאלו את אלכס אם יש לו מכונית.", display: "Do you have a car?", reply: "Yes, I do. It's small, but it works." },
+      { type: "dialogue", thread: "story", theyAsk: "Did you go to the beach last summer?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Nice! I went a lot too. But the beach is far from here... Any questions?", noReply: "Then this summer we go together! But the beach is far from here... Any questions?" },
+      { type: "dialogue", thread: "story", instruction: "הים רחוק — תבדקו אם לאלכס יש במה לנסוע לשם.", display: "Do you have a car?", accept: ["Do you have a car now?", "Do you drive?", "Do you have a car to drive?", "Does your family have a car?"], reply: "Yes, I do. It's small, but it works." },
       { type: "dialogue", thread: "story", theyAsk: "Does your brother want to come?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Great, he can sit in the back.", noReply: "That's OK, maybe next time." },
-      { type: "dialogue", thread: "story", theyAsk: "Do you have a tent?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Perfect, so we don't need to buy one.", noReply: "No problem, I have one." },
-      { type: "dialogue", thread: "story", instruction: "שאלו את אלכס אם הוא בדק את מזג האוויר.", display: "Did you check the weather?", reply: "Yes, I did. It's going to be sunny!" },
+      { type: "dialogue", thread: "story", theyAsk: "Do you have a tent?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Perfect, so we don't need to buy one. But I hope it doesn't rain... What do you want to ask?", noReply: "No problem, I have one. But I hope it doesn't rain... What do you want to ask?" },
+      { type: "dialogue", thread: "story", instruction: "לא כיף לישון באוהל בגשם — תבדקו אם אלכס כבר בדק מה צפוי.", display: "Did you check the weather?", accept: ["Did you look at the weather?", "Did you see the weather?", "Did you check the forecast?", "Do you know the weather?", "Did you check the weather for the weekend?"], reply: "Yes, I did. It's going to be sunny!" },
       { type: "dialogue", thread: "story", theyAsk: "Did you tell your parents about the trip?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Good, so everyone knows.", noReply: "Tell them tonight, OK?" },
-      { type: "dialogue", thread: "story", theyAsk: "Do you want to leave on Friday morning?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Great! We leave on Friday at eight.", noReply: "OK, so we leave on Friday afternoon." },
-      { type: "dialogue", thread: "story", instruction: "שאלו את אלכס אם הוא אוהב לבשל.", display: "Do you like to cook?", reply: "Yes, I do. I can make dinner at the camp." },
+      { type: "dialogue", thread: "story", theyAsk: "Do you want to leave on Friday morning?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "Great! We leave on Friday at eight. Oh, and we need food for the camp! Any questions?", noReply: "OK, so we leave on Friday afternoon. Oh, and we need food for the camp! Any questions?" },
+      { type: "dialogue", thread: "story", instruction: "מישהו צריך להכין אוכל במחנה — תבדקו אם אלכס נהנה מזה.", display: "Do you like to cook?", accept: ["Do you like cooking?", "Do you cook?", "Do you want to cook?", "Do you know how to cook?", "Do you like to make food?"], reply: "Yes, I do. I can make dinner at the camp." },
       { type: "dialogue", thread: "story", theyAsk: "Do you need a sleeping bag?", instruction: "ענו בתשובה קצרה נכונה לפי מה שבאמת תרצו לומר.", yesReply: "OK, I have an extra one for you. See you on Friday!", noReply: "Great, so we're ready. See you on Friday!" }
     ]
   }
@@ -2942,12 +2952,12 @@ function clearAutoNext() {
 }
 
 // After a correct answer, move straight on to the next question.
-function startAutoNext(btn, go) {
+function startAutoNext(btn, go, delay = AUTO_NEXT_DELAY_MS) {
   clearAutoNext();
   autoNextTimer = setTimeout(() => {
     autoNextTimer = null;
     if (btn.isConnected) go();
-  }, AUTO_NEXT_DELAY_MS);
+  }, delay);
 }
 
 function goBack() {
@@ -3161,7 +3171,9 @@ function render() {
       <div class="dialogue-scenario">${scenarioText}</div>
       <button class="dialogue-voice" id="dialogueVoice" type="button" title="להקריא בקול את מה שהוא אומר"></button>
       <div class="dialogue-log">${renderDialogueLog(log.concat(liveTurn))}</div>
-      <div class="dialogue-cue"><strong>${q.theyAsk ? "מה לענות:" : "מה להגיד:"}</strong> ${q.instruction}</div>
+      <div class="dialogue-cue"><strong>${q.theyAsk ? "מה לענות:" : "🎯 המטרה:"}</strong> ${q.instruction}
+        ${q.display ? `<button class="dialogue-hint-btn" id="dialogueHintBtn" type="button" title="רמז — תשובה עם רמז לא נספרת">💡 רמז</button>` : ""}</div>
+      <div class="dialogue-hint" id="dialogueHint" dir="ltr" hidden></div>
       <div class="chat-input-row">
         <input type="text" class="translate-input" id="translateInput" dir="ltr" autocomplete="off" spellcheck="false" placeholder="${q.theyAsk ? "Write or say your answer in English..." : "Write or say your question in English..."}" />
         <button class="chat-mic" id="dialogueMic" title="אפשר להגיד במקום לכתוב" aria-label="Speak instead of typing">🎤</button>
@@ -4030,13 +4042,16 @@ const REACTION_WORDS = new Set(["yes", "yeah", "yep", "ok", "okay", "sure", "coo
   "hi", "hello", "hey", "thanks", "thank", "you", "me", "too", "i", "see", "really", "alright", "right", "fine", "so", "and",
   "well", "of", "course", "that's", "thats", "sounds", "awesome", "no", "hmm", "um", "interesting", "lovely", "sweet", "fun"]);
 // A short reaction may come before the question; only the question is checked.
-function questionPart(tokens, raw, want) {
+// "what's" starts like "what".
+const firstWord = t => String(t || "").replace(/'(s|re|m|ll|d|ve)$/, "");
+function questionPart(tokens, raw, wants) {
+  if (!(wants instanceof Set)) wants = new Set([wants]);
   // A sentence or clause of its own: "Nice dog! Is this your dog?"
   const clauses = String(raw || "").split(/[,.!?;]+/).map(tokenize).filter(c => c.length);
-  const at = clauses.findIndex(c => c[0] === want);
+  const at = clauses.findIndex(c => wants.has(firstWord(c[0])));
   if (at > 0) return clauses.slice(at).flat();
   // Said without punctuation, a reaction then the question: "nice dog is this your dog".
-  const w = tokens.indexOf(want);
+  const w = tokens.findIndex(t => wants.has(firstWord(t)));
   const asks = ["who", "what", "where", "when", "why", "how", "which", "whose", "do", "does", "did", "is", "are", "am", "can"];
   if (w > 0 && w <= 2 && REACTION_WORDS.has(tokens[0]) && !tokens.slice(0, w).some(t => asks.includes(t))) return tokens.slice(w);
   // Or only reaction words first: "yes ok what is your name".
@@ -4057,10 +4072,14 @@ function checkDialogueTurn(q, stage, tokens, raw) {
   }
   const grammar = ANSWER_CHECK_STAGES.includes(stage.dialogueGrammar) ? "didDo" : stage.dialogueGrammar;
   const checker = GRAMMAR_CHECKERS[grammar] || checkQuestionWords;
-  const want = q.display && tokenize(q.display)[0];
-  tokens = questionPart(tokens, raw, want);
+  // The question can be asked in more than one way (q.accept): any of their first words will do.
+  const want = q.display && firstWord(tokenize(q.display)[0]);
+  const wants = new Set([q.display, ...(q.accept || [])].filter(Boolean).map(o => firstWord(tokenize(o)[0])));
+  // "What's your name?" is checked as "What is your name?".
+  tokens = tokens.flatMap(t => /^(what|where|who|how|when|why|that|it|there|here)'s$/.test(t) ? [t.slice(0, -2), "is"] : [t]);
+  tokens = questionPart(tokens, raw, wants);
   let result = checker(tokens);
-  if (result.ok && want && (QUESTION_WORDS.has(want) || AUX_WORDS.has(want)) && tokens[0] !== want) {
+  if (result.ok && want && [...wants].some(w => QUESTION_WORDS.has(w) || AUX_WORDS.has(w)) && !wants.has(firstWord(tokens[0]))) {
     result = { ok: false, note: `כאן צריך לשאול עם "${cap(want)}" — למשל: ${q.display}` };
   } else if (!result.ok && q.display) {
     result.note += ` (למשל: ${q.display})`;
@@ -4159,6 +4178,22 @@ function renderDialogueQuestion(q, stage, logKey) {
   const input = document.getElementById("translateInput");
   const btn = document.getElementById("checkBtn");
 
+  // 💡 Hint in steps: the first word, then about half the question, then all of it.
+  // A right answer after a hint does not count (like a mistake: one more turn).
+  let hintLevel = 0;
+  const hintBtn = document.getElementById("dialogueHintBtn");
+  if (hintBtn) hintBtn.onclick = () => {
+    const words = q.display.split(" ");
+    hintLevel = Math.min(3, hintLevel + 1);
+    const shown = hintLevel === 1 ? 1 : hintLevel === 2 ? Math.max(2, Math.ceil(words.length / 2)) : words.length;
+    const box = document.getElementById("dialogueHint");
+    box.hidden = false;
+    box.textContent = shown >= words.length ? q.display : words.slice(0, shown).join(" ") + " …";
+    hintBtn.textContent = hintLevel >= 3 ? "💡 זה כל הרמז" : "💡 עוד רמז";
+    hintBtn.disabled = hintLevel >= 3;
+    input.focus();
+  };
+
   async function check() {
     const raw = input.value;
     if (!raw.trim()) { input.focus(); return; }
@@ -4178,11 +4213,13 @@ function renderDialogueQuestion(q, stage, logKey) {
     const reply = scripted || (aiResult && aiResult.reply) || pickReply(stage);
 
     btn.disabled = false;
+    if (hintBtn) hintBtn.disabled = true;
     input.classList.add(result.ok ? "correct" : "wrong");
     if (result.ok) playCorrectSound();
     else playWrongSound();
-    award(result.ok ? 1 : 0);
-    showFeedback(result.ok, result.ok ? "" : `💬 ${result.note}`);
+    const withHint = result.ok && hintLevel > 0;
+    award(result.ok && !withHint ? 1 : 0);
+    showFeedback(result.ok, withHint ? "💡 נכון! אבל עם רמז זה לא נספר — נוסיף עוד תור." : result.ok ? "" : `💬 ${result.note}`);
 
     btn.textContent = "Next →";
     btn.classList.remove("check");
@@ -4197,7 +4234,7 @@ function renderDialogueQuestion(q, stage, logKey) {
       if (dialogueToSay) { sayDialogue([dialogueToSay]); dialogueToSay = ""; }
     };
     btn.onclick = go;
-    if (result.ok) startAutoNext(btn, go);
+    if (result.ok) startAutoNext(btn, go, withHint ? 2000 : AUTO_NEXT_DELAY_MS); // time to read the hint note
     else showRetryButton(btn);
   }
 
