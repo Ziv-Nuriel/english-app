@@ -3805,6 +3805,10 @@ function attachMic(micBtn, input, opts = {}) {
   micBtn.onclick = async () => {
     if (input.disabled || starting) return;
     if (rec) { if (rec.trace) rec.trace.push("user-stop"); rec.stop(); return; }
+    // Whatever is being read aloud stops: with it playing, Chrome's echo
+    // cancelling also mutes the learner, and the mic hears nothing for seconds.
+    const wasTalking = !dialogueAudio.paused || (window.speechSynthesis && speechSynthesis.speaking);
+    stopDialogueVoice();
     starting = true;
     micBtn.classList.add("listening");
     const r = await newRecognizer(opts.lang || "en-US", say);
@@ -3820,6 +3824,7 @@ function attachMic(micBtn, input, opts = {}) {
     let heard = false, failed = false, partial = "";
     // What the recognizer went through, shown when it fails, to see where it stops.
     const trace = rec.trace = [rec.lang, rec.processLocally ? "local" : "online", stream ? "mic:" + (stream.getAudioTracks()[0].label || "chosen") : "mic:default"];
+    if (wasTalking) trace.push("voice-stopped");
     const t0 = Date.now();
     ["start", "audiostart", "soundstart", "speechstart", "speechend", "audioend", "nomatch"]
       .forEach(ev => rec.addEventListener(ev, () => trace.push(ev.replace(/start$|end$/, m => m === "start" ? "+" : "-") + "@" + ((Date.now() - t0) / 1000).toFixed(1))));
