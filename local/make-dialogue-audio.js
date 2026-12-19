@@ -27,7 +27,8 @@ const PARTNER_IS_MALE = {
 
 const words = s => String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).filter(Boolean);
 function sameWords(said, text) {
-  const a = words(said).filter(w => !["um", "uh", "hmm", "mm"].includes(w)), b = words(text);
+  const filler = w => !["um", "uh", "hmm", "mm"].includes(w); // dropped on both sides: some lines have "Hmm"
+  const a = words(said).filter(filler), b = words(text).filter(filler);
   return a.length === b.length && a.every((w, i) => w === b[i] || w.replace(/'/g, "") === b[i].replace(/'/g, ""));
 }
 
