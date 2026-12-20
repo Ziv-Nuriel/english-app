@@ -13,23 +13,21 @@ const ROOT = path.resolve(__dirname, "..");
 const PAGE = path.join(ROOT, "question-words-quiz.html");
 const OUT = path.join(ROOT, "dialogue-audio");
 
-// The partner of each stage's dialogue: men get a male voice with the same
-// Israeli accent instructions as the voice chat's Israeli voice.
+// The partner of each stage's dialogue (local/dialogue-voices.json, also read by
+// the server): men get a male voice with the same Israeli accent instructions
+// as the voice chat's Israeli voice.
 const MALE_VOICE = "Charon";
-const PARTNER_IS_MALE = {
-  "Question Words Drill": true,   // Dan
-  "Do or Are Drill": false,       // Noa
-  "Is she / Is this / Am I": true, // Lior
-  "Did or Do Drill": false,       // Maya
-  "Didn't or Doesn't Drill": true, // Tom
-  "Short Answers (Yes/No)": false // Alex
-};
+const PARTNER_IS_MALE = Object.fromEntries(Object.entries(require("./dialogue-voices.json")).map(([t, g]) => [t, g === "male"]));
+// A line with the learner's name ("Nice to meet you, {name}!") is recorded
+// without it; the local server records it with the name when it is said.
+const withoutName = text => text.replace(/,? \{name\}/g, "").replace(/\{name\}/g, "");
 
 const words = s => String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).filter(Boolean);
 function sameWords(said, text) {
   const filler = w => !["um", "uh", "hmm", "mm"].includes(w); // dropped on both sides: some lines have "Hmm"
   const a = words(said).filter(filler), b = words(text).filter(filler);
-  return a.length === b.length && a.every((w, i) => w === b[i] || w.replace(/'/g, "") === b[i].replace(/'/g, ""));
+  // Letters only: the transcript sometimes runs words together ("kitchennow").
+  return a.length > 0 && a.join("").replace(/'/g, "") === b.join("").replace(/'/g, "");
 }
 
 function dialogueLines() {
@@ -42,7 +40,7 @@ function dialogueLines() {
     if (!row.includes('type: "dialogue"')) continue;
     for (const field of ["theyAsk", "reply", "yesReply", "noReply"]) {
       const m = row.match(new RegExp(`\\b${field}: ("(?:[^"\\\\]|\\\\.)*")`));
-      if (m) lines.push({ title, text: JSON.parse(m[1]) });
+      if (m) lines.push({ title, text: withoutName(JSON.parse(m[1])) });
     }
   }
   return lines;

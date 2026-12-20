@@ -766,9 +766,58 @@ function handleMicLog(req, res) {
   });
 }
 
+// --- A dialogue line with the learner's name, in the dialogue's Israeli voice ---
+// The lines are recorded ahead (dialogue-audio/), but "Nice to meet you, Eva!"
+// can only be recorded once the name is known: the page asks here, and the
+// take is kept in local/say-cache/ for next time. A take that does not say the
+// line (one word may differ: the name) is tried again, at most 3 times.
+const SAY_CACHE = path.join(__dirname, "say-cache");
+const DIALOGUE_VOICES = path.join(__dirname, "dialogue-voices.json");
+const sayWords = s => String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, " ").split(/\s+/)
+  .filter(w => w && !["um", "uh", "hmm", "mm"].includes(w));
+// Letters only: the transcript sometimes runs words together ("movedhere").
+// The name may be heard a little differently, so a few letters may differ.
+function saysLine(said, text) {
+  const a = sayWords(said).join("").replace(/'/g, ""), b = sayWords(text).join("").replace(/'/g, "");
+  if (!a) return false;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length] <= 4;
+}
+async function handleSay(req, res) {
+  if (req.method !== "POST" || !ALLOWED_ORIGINS.includes(req.headers.origin)) { res.writeHead(403); res.end(); return; }
+  let body = "";
+  for await (const c of req) { body += c; if (body.length > 2000) break; }
+  const { text, stage } = JSON.parse(body || "{}");
+  if (typeof text !== "string" || !text.trim() || text.length > 300) { res.writeHead(400); res.end(); return; }
+  const key = geminiKey();
+  if (!key) { res.writeHead(503); res.end(); return; }
+  const accent = JSON.parse(fs.readFileSync(TOPICS_FILE, "utf8")).accents.find(a => a.id === "israeli");
+  const male = JSON.parse(fs.readFileSync(DIALOGUE_VOICES, "utf8"))[stage] === "male";
+  const voice = male ? "Charon" : accent.voice;
+  const file = path.join(SAY_CACHE, require("crypto").createHash("sha1").update(voice + "|" + accent.instruction + "|" + text).digest("hex").slice(0, 16) + ".wav");
+  if (!fs.existsSync(file)) {
+    let wav = null;
+    for (let i = 0; i < 3 && !wav; i++) {
+      try { const take = await generateSample(accent, key, text, voice); if (saysLine(take.said, text)) wav = take; } catch (e) {}
+    }
+    if (!wav) { res.writeHead(502); res.end(); return; }
+    fs.mkdirSync(SAY_CACHE, { recursive: true });
+    fs.writeFileSync(file, wav);
+  }
+  res.writeHead(200, { "Content-Type": "audio/wav", "Cache-Control": "no-cache" });
+  res.end(fs.readFileSync(file));
+}
+
 // Started only when run directly; local/make-dialogue-audio.js just borrows the helpers.
 if (require.main === module) http.createServer((req, res) => {
   if (req.url.split("?")[0] === "/api/mic-log") return handleMicLog(req, res);
+  if (req.url.split("?")[0] === "/api/say") {
+    handleSay(req, res).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); });
+    return;
+  }
   if (req.url.split("?")[0] === "/api/dialogue") {
     handleDialogue(req, res).catch(err => {
       res.writeHead(500, { "Content-Type": "application/json" });

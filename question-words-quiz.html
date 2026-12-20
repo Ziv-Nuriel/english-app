@@ -1710,7 +1710,7 @@ const stages = [
       { type: "translate", direction: "toHebrew", prompt: "Who is your best friend?", answers: ["מי החבר הכי טוב שלך", "מי החברה הכי טובה שלך"], display: "מי החבר הכי טוב שלך?" },
       { type: "translate", direction: "toHebrew", prompt: "Whose idea was this?", answers: ["של מי היה הרעיון הזה"], display: "של מי היה הרעיון הזה?" },
       { type: "dialogue", thread: "story", instruction: "אתם עוד לא יודעים מי הוא — תגלו את השם שלו.", display: "What is your name?", accept: ["What's your name?"], reply: "My name is Dan. I'm your new neighbor, I live next door." },
-      { type: "dialogue", thread: "story", theyAsk: "What is your name?", example: "My name is Dana.", fits: ["name", "i'm", "im", "am", "call", "called"], fitsShort: true, instruction: "ענו לו מה השם שלכם.", reply: "Nice to meet you! I just moved here from a city in the north. Guess which?" },
+      { type: "dialogue", thread: "story", theyAsk: "What is your name?", asksName: true, example: "My name is Dana.", fits: ["name", "i'm", "im", "am", "call", "called"], fitsShort: true, instruction: "ענו לו מה השם שלכם.", reply: "Nice to meet you, {name}! I just moved here from a city in the north. Guess which?" },
       { type: "dialogue", thread: "story", instruction: "הוא לא מכאן — תגלו מאיזו עיר הוא.", display: "Where are you from?", accept: ["What city are you from?", "Which city are you from?", "Where do you come from?"], reply: "I'm from Haifa. I came here with my dog. He has a really funny name. Curious?" },
       { type: "dialogue", thread: "story", instruction: "יש לו כלב — תגלו איך לקרוא לכלב כשפוגשים אותו.", display: "What is his name?", accept: ["What's his name?", "What is your dog's name?", "What is the dog's name?", "What's your dog's name?"], reply: "His name is Max! I take him with me to work every day." },
       { type: "dialogue", thread: "story", theyAsk: "And you? Where do you work?", example: "I work in an office.", fits: ["work", "job", "study", "studying", "school", "student", "university", "college", "office", "company", "home", "hospital", "shop", "store", "restaurant", "factory", "bank", "army", "at", "in", "as", "teacher", "doctor", "nurse", "engineer", "programmer", "developer", "cashier", "waiter", "manager", "don't", "dont", "retired", "unemployed", "nowhere", "myself", "freelance", "i'm", "am"], fitsShort: true, instruction: "ענו לו איפה אתם עובדים (או לומדים).", reply: "Cool! I work in a café, and I drink a lot of coffee there. I have one favorite. Curious?" },
@@ -1718,7 +1718,7 @@ const stages = [
       { type: "dialogue", thread: "story", theyAsk: "How do you like your coffee?", example: "With milk and no sugar.", fits: ["coffee", "milk", "sugar", "black", "sweet", "strong", "hot", "cold", "iced", "ice", "latte", "cappuccino", "espresso", "americano", "cream", "tea", "drink", "don't", "dont", "with", "without", "no", "like", "love", "hate", "decaf"], instruction: "ענו לו איך אתם אוהבים את הקפה (או שאתם לא שותים קפה).", reply: "Good choice! Come to my café some time — but not too early, at six it's still closed! Want to come?" },
       { type: "dialogue", thread: "story", instruction: "אתם רוצים לבוא לבית הקפה — תבררו מאיזו שעה אפשר להגיע.", display: "When does the café open?", accept: ["When does it open?", "What time does the café open?", "What time does it open?", "When is the café open?", "When do you open?", "What time do you open?"], reply: "It opens at seven. And it's not far from here. Interested?" },
       { type: "dialogue", thread: "story", instruction: "אתם לא יודעים איך להגיע לשם — תבררו את המיקום.", display: "Where is the café?", accept: ["Where is it?", "Where is your café?", "Where's the café?", "Where's your café?"], reply: "It's on Herzl Street, next to the bank. So, are you a morning person?" },
-      { type: "dialogue", thread: "story", theyAsk: "What time do you wake up?", example: "I wake up at seven.", fits: ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "o'clock", "oclock", "am", "pm", "a.m", "p.m", "morning", "early", "late", "noon", "half", "quarter", "wake", "up", "usually", "around", "at"], instruction: "ענו לו באיזו שעה אתם קמים בבוקר.", reply: "Great! So come for coffee before work. See you there!" }
+      { type: "dialogue", thread: "story", theyAsk: "What time do you wake up?", example: "I wake up at seven.", fits: ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "o'clock", "oclock", "am", "pm", "a.m", "p.m", "morning", "early", "late", "noon", "half", "quarter", "wake", "up", "usually", "around", "at"], instruction: "ענו לו באיזו שעה אתם קמים בבוקר.", reply: "Great! So come for coffee before work. See you there, {name}!" }
     ]
   },
   {
@@ -4149,6 +4149,36 @@ function checkDialogueTurn(q, stage, tokens, raw) {
   return result;
 }
 
+// --- The learner's name: asked in a dialogue, then used in the partner's lines ---
+// A line written with {name} ("Nice to meet you, {name}!") gets the name, or
+// leaves it out when there is none.
+const NAME_KEY = "learnerName";
+function learnerName() { try { return localStorage.getItem(NAME_KEY) || ""; } catch (e) { return ""; } }
+const NOT_A_NAME = new Set(["is", "my", "name", "names", "the", "a", "not", "i", "am", "im", "i'm", "it", "its", "it's", "call", "me", "called",
+  "this", "what", "your", "yes", "no", "ok", "okay", "hi", "hello", "hey", "nice", "to", "meet", "you", "and", "so", "well", "oh", "um", "hmm"]);
+function nameFrom(raw) {
+  const m = String(raw).match(/(?:my name is|my name's|name is|name's|i'm|i am|im|call me|it's|it is|this is)\s+([A-Za-z][A-Za-z'-]*)/i);
+  const words = m ? [m[1]] : String(raw).trim().split(/[\s,.!?]+/).filter(Boolean);
+  const w = words.find(x => /^[A-Za-z][A-Za-z'-]{1,19}$/.test(x) && !NOT_A_NAME.has(x.toLowerCase()));
+  return w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : "";
+}
+function fillName(text, name) {
+  return name ? text.replace(/\{name\}/g, name) : text.replace(/,? \{name\}/g, "").replace(/\{name\}/g, "");
+}
+// A line with the name has no recording: on the local server it is recorded now
+// in the same Israeli voice (/api/say); until then, or without the server, the
+// recording of the line without the name is played.
+const NAMED_LINES = new Map(); // line with the name -> { plain, audio: Promise<url or null> }
+function prepareNamedLine(line, plain, stage) {
+  if (line === plain || NAMED_LINES.has(line)) return;
+  const audio = !DIALOGUE_API_URL ? Promise.resolve(null) : Promise.race([
+    fetch("/api/say", { method: "POST", body: JSON.stringify({ text: line, stage: stage.title }) })
+      .then(r => r.ok ? r.blob() : null).then(b => b && URL.createObjectURL(b)).catch(() => null),
+    new Promise(r => setTimeout(() => r(null), 9000))
+  ]);
+  NAMED_LINES.set(line, { plain, audio });
+}
+
 // The partner's lines are read aloud unless the learner turned it off.
 const DIALOGUE_VOICE_KEY = "dialogueVoice";
 let dialogueToSay = "";
@@ -4204,9 +4234,15 @@ async function sayDialogue(lines) {
   const clips = await loadDialogueClips();
   for (let i = 0; i < lines.length; i++) {
     if (token !== sayToken) return;
-    const clip = clips[lines[i]];
-    if (clip) {
-      const played = await playClip("dialogue-audio/" + clip, token);
+    let src = clips[lines[i]] ? "dialogue-audio/" + clips[lines[i]] : null;
+    const named = !src && NAMED_LINES.get(lines[i]);
+    if (named) {
+      const url = await named.audio;
+      if (token !== sayToken) return;
+      src = url || (clips[named.plain] ? "dialogue-audio/" + clips[named.plain] : null);
+    }
+    if (src) {
+      const played = await playClip(src, token);
       if (played === true) continue;
       if (played === "blocked") { if (token === sayToken) sayAfterTap(lines.slice(i), token); return; }
     }
@@ -4273,7 +4309,11 @@ function renderDialogueQuestion(q, stage, logKey) {
     // The partner's line is written in the script, so the next turn follows from it;
     // an AI reply is used only for a turn without one.
     const scripted = (q.yesReply || q.noReply) ? (tokens[0] === "no" ? q.noReply : q.yesReply) : q.reply;
-    const reply = scripted || (aiResult && aiResult.reply) || pickReply(stage);
+    const replyLine = scripted || (aiResult && aiResult.reply) || pickReply(stage);
+    // "What is your name?": the name is kept, and the partner uses it from now on.
+    if (q.asksName) { const n = nameFrom(raw); if (n) try { localStorage.setItem(NAME_KEY, n); } catch (e) {} }
+    const reply = replyLine && fillName(replyLine, learnerName());
+    if (reply) prepareNamedLine(reply, fillName(replyLine, ""), stage); // its recording starts now
 
     btn.disabled = false;
     if (hintBtn) hintBtn.disabled = true;
