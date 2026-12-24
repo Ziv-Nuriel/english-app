@@ -2055,7 +2055,7 @@ stages.push({
 stages.push({
   title: "Free Conversation",
   sub: "משוחחים באנגלית עם דמות — בכתיבה או בדיבור — על החומר של השלב שבחרתם",
-  legend: "<strong>איך עובדים:</strong> בוחרים את החומר (מילות שאלה, Do/Are...), ואז כותבים או לוחצים על 🎤 ומדברים. הדמות עונה ומשתמשת במשפטים מהתרגול, ובכל הודעה מקבלים משוב על הדקדוק. &nbsp;·&nbsp; <strong>שיחה קולית חיה:</strong> מדברים בזמן אמת, כמו בטלפון.",
+  legend: "<strong>איך עובדים:</strong> בוחרים את החומר (מילות שאלה, Do/Are...), ואז כותבים או לוחצים על 🎤 ומדברים. הדמות עונה ומשתמשת במשפטים מהתרגול, ובכל הודעה מקבלים משוב על הדקדוק. &nbsp;·&nbsp; <strong>שיחת טלפון:</strong> מחייגים לדמות, מחכים שתענה ומדברים בזמן אמת.",
   unseen: true,
   kind: "conversation",
   questions: [{ type: "conversation" }]
@@ -3949,7 +3949,7 @@ function renderConversation(card) {
       <div class="unseen-label">איך משוחחים?</div>
       <div class="chips">
         ${chip("💬 כותבים או מדברים", `data-mode="chat"`, prefs.mode === "chat")}
-        ${chip("🎙 שיחה קולית חיה", `data-mode="voice"`, prefs.mode === "voice")}
+        ${chip("📞 שיחת טלפון", `data-mode="voice"`, prefs.mode === "voice")}
       </div>
     </div>
     <div class="dialogue-scenario conv-scenario">${topic.freeChat.scenario}</div>
@@ -3959,12 +3959,11 @@ function renderConversation(card) {
 
   if (prefs.mode === "voice") {
     card.innerHTML = `${head}
-      <div class="dialogue-cue"><strong>שיחה קולית:</strong> מדברים באנגלית בזמן אמת עם הדמות — היא מדברת לאט וברור, משתמשת בחומר שבחרתם ומתקנת טעויות בעדינות. אפשר לקטוע אותה באמצע משפט. עד 10 דקות לשיחה, מומלץ עם אוזניות.</div>
+      <div class="dialogue-cue"><strong>שיחת טלפון:</strong> מחייגים, מחכים שיענו לכם ומדברים באנגלית בזמן אמת. הדמות מדברת לאט וברור, משתמשת בחומר שבחרתם ומתקנת טעויות בעדינות. אפשר לקטוע אותה באמצע משפט. עד 10 דקות לשיחה, מומלץ עם אוזניות.</div>
       <div id="voiceChat"></div>`;
     VoiceChat.mount(document.getElementById("voiceChat"), {
       stage: prefs.topic,
-      material: sampleMaterial(topic, 15),
-      onFinish() {}
+      material: sampleMaterial(topic, 15)
     });
   } else {
     card.innerHTML = `${head}

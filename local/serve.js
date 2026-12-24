@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
 
-const PORT = 8137;
+const PORT = Number(process.env.PORT) || 8137; // another port only for tests
 const ROOT = path.resolve(__dirname, "..");
 const KEY_FILE = path.join(__dirname, "api-key.txt");
 const workerReady = import(pathToFileURL(path.join(ROOT, "worker", "index.js")).href);
@@ -53,6 +53,8 @@ Language:
 
 // Builds the locked session setup for one stage + accent.
 function liveSetup(stage, accent, material = []) {
+  // The voice fits the person being called (Daniel sounds like a man).
+  const voice = (accent.voices && stage.contact && accent.voices[stage.contact.gender]) || accent.voice;
   const prompt = `${LIVE_BASE_PROMPT}
 
 Accent:
@@ -66,7 +68,11 @@ Today's role-play (stage: ${stage.title}):
 ${material.map(m => `  - ${m}`).join("\n")}` : ""}
 
 How to start:
-- The learner opens the conversation. Wait for them to speak first, then reply to exactly what they said, like a real person, with short, friendly small talk (e.g. if they ask how you are, answer and ask back; if they just say hi, say hi and ask how they are). Do NOT jump straight into your story, your opinions or the practice topic.
+- This is a phone call. The learner dialed your number, and you just picked up. You don't know who is calling yet.
+- You speak first, exactly like a real person answering their phone: a very short "Hello?" or "Hey, hello?", maybe with your name ("Hello, ${(stage.contact && stage.contact.name) || "hi"} speaking."). Nothing more. Then wait for the caller.
+- When they answer, react like someone happy to get the call, with short, friendly small talk. If the role-play describes meeting in person, treat it as something you already did: now you are on the phone.
+- Do NOT jump straight into your story, your opinions or the practice topic.
+- When the learner says goodbye, say a short, warm goodbye, like at the end of a phone call.
 
 Let the learner lead:
 - Follow the learner's lead: talk about what THEY bring up and react to what they actually said. Don't change the subject or push your own topics.
@@ -81,7 +87,7 @@ This is a voice call only:
     model: LIVE_MODEL,
     generationConfig: {
       responseModalities: ["AUDIO"],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: accent.voice } } },
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
     },
     systemInstruction: { parts: [{ text: prompt }] },
     // Room noise must not count as speech: start less eagerly, and keep end

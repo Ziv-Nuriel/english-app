@@ -4,37 +4,61 @@
       "id": "american",
       "label": "אמריקאי",
       "voice": "Kore",
-      "instruction": "Speak with a clear, neutral General American accent."
+      "instruction": "Speak with a clear, neutral General American accent.",
+      "voices": {
+        "female": "Kore",
+        "male": "Charon"
+      }
     },
     {
       "id": "british",
       "label": "בריטי",
       "voice": "Charon",
-      "instruction": "Speak with a clear Standard Southern British (RP-style) accent, using British vocabulary and spelling choices (e.g. 'flat', 'holiday', 'lift')."
+      "instruction": "Speak with a clear Standard Southern British (RP-style) accent, using British vocabulary and spelling choices (e.g. 'flat', 'holiday', 'lift').",
+      "voices": {
+        "female": "Aoede",
+        "male": "Charon"
+      }
     },
     {
       "id": "australian",
       "label": "אוסטרלי",
       "voice": "Umbriel",
-      "instruction": "Speak with a clear, friendly Australian accent and occasional mild Australian expressions, but keep everything easy to understand."
+      "instruction": "Speak with a clear, friendly Australian accent and occasional mild Australian expressions, but keep everything easy to understand.",
+      "voices": {
+        "female": "Aoede",
+        "male": "Umbriel"
+      }
     },
     {
       "id": "irish",
       "label": "אירי",
       "voice": "Aoede",
-      "instruction": "Speak with a gentle, clear Irish accent, keeping your words easy to understand."
+      "instruction": "Speak with a gentle, clear Irish accent, keeping your words easy to understand.",
+      "voices": {
+        "female": "Aoede",
+        "male": "Umbriel"
+      }
     },
     {
       "id": "indian",
       "label": "הודי",
       "voice": "Iapetus",
-      "instruction": "Speak with a clear Indian English accent, keeping your words easy to understand."
+      "instruction": "Speak with a clear Indian English accent, keeping your words easy to understand.",
+      "voices": {
+        "female": "Kore",
+        "male": "Iapetus"
+      }
     },
     {
       "id": "israeli",
       "label": "ישראלי",
       "voice": "Zephyr",
-      "instruction": "Speak English with a clear, authentic Israeli accent — the way a confident native Hebrew speaker from Tel Aviv sounds in English: a throaty, guttural R (like the Hebrew ר), short crisp vowels (no long drawn-out 'ee' or 'oo'), 'th' close to t/d, and the punchy Hebrew rhythm. Your attitude is Israeli too: sharp, direct, confident and assertive. Get straight to the point, skip polite padding, and say what you think. Keep a calm, relaxed pace like a laid-back Israeli, slowing down on key words, with natural Israeli intonation — never flat or robotic, but not hyped up either. Being direct does not mean being loud or excited. React like a real person, with short, to-the-point sentences and casual Israeli-English touches such as 'Listen,', 'Wait, wait', 'Come on!', 'Tell me,', 'Yalla' and 'Sababa'. Be blunt rather than gentle: you are still friendly underneath, like a friend who tells it like it is. Keep your grammar and vocabulary fully correct."
+      "instruction": "Speak English with a clear, authentic Israeli accent — the way a confident native Hebrew speaker from Tel Aviv sounds in English: a throaty, guttural R (like the Hebrew ר), short crisp vowels (no long drawn-out 'ee' or 'oo'), 'th' close to t/d, and the punchy Hebrew rhythm. Your attitude is Israeli too: sharp, direct, confident and assertive. Get straight to the point, skip polite padding, and say what you think. Keep a calm, relaxed pace like a laid-back Israeli, slowing down on key words, with natural Israeli intonation — never flat or robotic, but not hyped up either. Being direct does not mean being loud or excited. React like a real person, with short, to-the-point sentences and casual Israeli-English touches such as 'Listen,', 'Wait, wait', 'Come on!', 'Tell me,', 'Yalla' and 'Sababa'. Be blunt rather than gentle: you are still friendly underneath, like a friend who tells it like it is. Keep your grammar and vocabulary fully correct.",
+      "voices": {
+        "female": "Zephyr",
+        "male": "Charon"
+      }
     }
   ],
   "stages": [
@@ -42,37 +66,73 @@
       "title": "Question Words",
       "sub": "שאלות עם What / When / Where / Why / How / Who / Which / Whose",
       "scenario": "You are Daniel, a tour guide who just got back from a year-long trip around the world. The learner is meeting you and wants to hear about the trip.",
-      "focus": "Get the learner to ask YOU many questions with question words (What, Where, When, Why, How, Who, Which, Whose). Give short, interesting answers that invite the next question, and if the learner stops asking, prompt them (e.g. 'Ask me where I slept!'). Correct wrong question words and wrong question word order (e.g. 'Where you went?' -> 'Where did you go?')."
+      "focus": "Get the learner to ask YOU many questions with question words (What, Where, When, Why, How, Who, Which, Whose). Give short, interesting answers that invite the next question, and if the learner stops asking, prompt them (e.g. 'Ask me where I slept!'). Correct wrong question words and wrong question word order (e.g. 'Where you went?' -> 'Where did you go?').",
+      "contact": {
+        "name": "Daniel",
+        "gender": "male",
+        "about": "מדריך טיולים, חזר עכשיו מטיול של שנה סביב העולם",
+        "number": "555-0142"
+      }
     },
     {
       "title": "Do or Are",
       "sub": "שאלות עם Do ו-Are",
       "scenario": "You are Maya, who just moved to Israel from Canada with her family. You meet the learner at a party.",
-      "focus": "Get the learner to ask yes/no questions with Do (action verbs: 'Do you like...?') and Are (to be: 'Are you happy here?'). Correct mix-ups such as 'Are you like Israel?' -> 'Do you like Israel?' and 'Do you tired?' -> 'Are you tired?'."
+      "focus": "Get the learner to ask yes/no questions with Do (action verbs: 'Do you like...?') and Are (to be: 'Are you happy here?'). Correct mix-ups such as 'Are you like Israel?' -> 'Do you like Israel?' and 'Do you tired?' -> 'Are you tired?'.",
+      "contact": {
+        "name": "Maya",
+        "gender": "female",
+        "about": "עברה עכשיו לישראל מקנדה עם המשפחה",
+        "number": "555-0149"
+      }
     },
     {
       "title": "Is she / Is this / Am I",
       "sub": "שאלות עם Is she / Is this / Is he / Am I",
       "scenario": "You are Noa, the learner's friend. You are on the phone, telling them about your family, your pets and your new apartment.",
-      "focus": "Describe your family, pets and apartment in words and get the learner to ask questions with Is she / Is he / Is this / Am I (e.g. 'Is she your sister?', 'Is she older than you?', 'Is this your first apartment?', 'Am I invited to the party?'). Correct missing verbs ('She your sister?') and wrong forms ('Are she...?')."
+      "focus": "Describe your family, pets and apartment in words and get the learner to ask questions with Is she / Is he / Is this / Am I (e.g. 'Is she your sister?', 'Is she older than you?', 'Is this your first apartment?', 'Am I invited to the party?'). Correct missing verbs ('She your sister?') and wrong forms ('Are she...?').",
+      "contact": {
+        "name": "Noa",
+        "gender": "female",
+        "about": "חברה שלכם, עברה לדירה חדשה",
+        "number": "555-0156"
+      }
     },
     {
       "title": "Did or Do",
       "sub": "Did לעבר, Do להווה",
       "scenario": "You are Mr. Cohen, the learner's old English teacher. You talk about your life back then and what you do today.",
-      "focus": "Mix past and present in your stories so the learner must choose between Did (past) and Do (present) in questions. Correct errors like 'Do you teach there last year?' -> 'Did you teach there last year?' and 'Did you went?' -> 'Did you go?'."
+      "focus": "Mix past and present in your stories so the learner must choose between Did (past) and Do (present) in questions. Correct errors like 'Do you teach there last year?' -> 'Did you teach there last year?' and 'Did you went?' -> 'Did you go?'.",
+      "contact": {
+        "name": "Mr. Cohen",
+        "gender": "male",
+        "about": "המורה שלכם לאנגלית מפעם",
+        "number": "555-0163"
+      }
     },
     {
       "title": "Didn't or Doesn't",
       "sub": "משפטי שלילה עם Didn't ו-Doesn't",
       "scenario": "You are Tom, the learner's friend, who had a terrible day where nothing went right.",
-      "focus": "Get the learner to use negative sentences with didn't (past, all persons) and doesn't (present, he/she/it): ask things like 'So what didn't work?' and 'Does your boss like it?'. Correct errors like 'He don't know' -> 'He doesn't know' and 'I didn't went' -> 'I didn't go'."
+      "focus": "Get the learner to use negative sentences with didn't (past, all persons) and doesn't (present, he/she/it): ask things like 'So what didn't work?' and 'Does your boss like it?'. Correct errors like 'He don't know' -> 'He doesn't know' and 'I didn't went' -> 'I didn't go'.",
+      "contact": {
+        "name": "Tom",
+        "gender": "male",
+        "about": "חבר שלכם, היה לו יום נוראי",
+        "number": "555-0170"
+      }
     },
     {
       "title": "Short Answers",
       "sub": "תשובות קצרות — Yes, I do / No, I didn't",
       "scenario": "You are Alex, the learner's curious friend, who loves asking yes/no questions.",
-      "focus": "Ask the learner many yes/no questions with do/does/did/is/are and expect correct short answers (Yes, I do / No, she doesn't / Yes, I did / No, I'm not). Correct wrong auxiliaries (e.g. 'Did you sleep well?' 'Yes, I do' -> 'Yes, I did') and answers that are only 'Yes' or 'No', then encourage the learner to ask you questions too."
+      "focus": "Ask the learner many yes/no questions with do/does/did/is/are and expect correct short answers (Yes, I do / No, she doesn't / Yes, I did / No, I'm not). Correct wrong auxiliaries (e.g. 'Did you sleep well?' 'Yes, I do' -> 'Yes, I did') and answers that are only 'Yes' or 'No', then encourage the learner to ask you questions too.",
+      "contact": {
+        "name": "Alex",
+        "gender": "male",
+        "about": "חבר סקרן שאוהב לשאול שאלות",
+        "number": "555-0177"
+      }
     }
   ]
 }

@@ -1,6 +1,7 @@
-// Real-time voice conversation (Gemini Live API, native audio) as a practice
-// section of a stage. Usage:
-//   VoiceChat.mount(containerEl, { stage, onFinish(talkedSeconds) })
+// Real-time voice conversation (Gemini Live API, native audio) that works like
+// a phone call: the learner dials, it rings, the partner picks up after a few
+// seconds and speaks first. Usage:
+//   VoiceChat.mount(containerEl, { stage, material })
 //   VoiceChat.stop()   // ends any running conversation (e.g. on navigation)
 // The page asks the local server (/api/live-token) for a single-use ephemeral
 // token; the Gemini API key never reaches the browser.
@@ -75,37 +76,73 @@ registerProcessor("pcm-capture", PcmCapture);`;
     color: var(--ink-soft); margin-bottom: .15rem;
   }
   .vc-msg.interrupted .vc-text::after { content: " …"; color: var(--ink-soft); }
-  .vc-bar {
-    position: sticky; bottom: 0; z-index: 2;
-    background: var(--card); border-top: 1px solid var(--rule);
-    margin-top: 1rem; padding: .75rem 0 .9rem;
+  .vc-contact {
+    display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem;
+    padding: 1rem; border: 1px solid var(--rule); border-radius: 16px;
   }
-  .vc-controls { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin-bottom: .6rem; }
-  .vc-toggle {
-    font: inherit; font-weight: 600; border: none; border-radius: 6px;
-    padding: .7rem 1.3rem; cursor: pointer; background: var(--accent); color: var(--paper);
+  .vc-contact .vc-info { flex: 1; min-width: 0; }
+  .vc-name { font-weight: 700; font-size: 1.15rem; }
+  .vc-about { color: var(--ink-soft); font-size: .88rem; }
+  .vc-avatar {
+    width: 3.4rem; height: 3.4rem; border-radius: 50%; flex: none;
+    display: grid; place-items: center; font-size: 1.5rem; font-weight: 600;
+    background: var(--accent); color: #fff;
   }
-  .vc-toggle:disabled { opacity: .5; cursor: default; }
-  .vc-toggle.stop { background: var(--wrong); }
-  .vc-timer { font-family: Georgia, serif; font-size: 1.25rem; font-variant-numeric: tabular-nums; direction: ltr; }
-  .vc-timer.low { color: var(--wrong); }
-  .vc-status { display: flex; align-items: center; gap: .5rem; font-size: .9rem; color: var(--ink-soft); flex: 1; min-width: 8rem; }
+  .vc-round {
+    width: 3.6rem; height: 3.6rem; border-radius: 50%; border: none; flex: none;
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+    background: #ffffff2e; color: #fff;
+  }
+  .vc-round svg { width: 1.6rem; height: 1.6rem; fill: currentColor; }
+  .vc-round:focus-visible { outline: 3px solid var(--highlight); outline-offset: 3px; }
+  .vc-round:disabled { opacity: .5; cursor: default; }
+  .vc-round.dial { background: #1f9d55; }
+  .vc-round.hang { background: #e0353b; }
+  .vc-round.hang svg { transform: rotate(135deg); }
+  .vc-round.on { background: #fff; color: #1d1a33; }
+  .vc-status { font-size: .9rem; color: var(--ink-soft); margin: 0 0 1rem; min-height: 1.4em; }
   .vc-status.error { color: var(--wrong); }
-  .vc-dot { width: .7rem; height: .7rem; border-radius: 50%; background: var(--rule); flex: none; }
-  .vc-dot.live { background: var(--accent); animation: vc-pulse 1.2s ease-in-out infinite; }
-  .vc-dot.speaking { background: var(--accent); }
-  @keyframes vc-pulse { 50% { opacity: .35; } }
-  .vc-meter { height: .35rem; background: var(--rule); border-radius: 3px; overflow: hidden; }
-  .vc-meter span { display: block; height: 100%; width: 0; background: var(--ink-soft); transition: width .08s linear; }
-  .vc-meter.open span { background: var(--accent); }
-  .vc-finish { margin-inline-start: auto; }
+  .vc-call {
+    position: fixed; inset: 0; z-index: 1002; direction: rtl; color: #fff;
+    background: linear-gradient(#3b3468, #17142b 70%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(2rem, env(safe-area-inset-top)) 1.2rem max(2rem, env(safe-area-inset-bottom));
+  }
+  .vc-call .vc-name { font-size: 2rem; margin-top: 1rem; }
+  .vc-line { font-size: 1.1rem; color: #d5d0ee; min-height: 1.5em; font-variant-numeric: tabular-nums; }
+  .vc-line.low { color: #ffb3b5; }
+  .vc-call .vc-status { color: #d5d0ee; text-align: center; margin: .3rem 0 0; }
+  .vc-call .vc-status.error { color: #ffb3b5; }
+  .vc-call .vc-avatar { width: 7rem; height: 7rem; font-size: 3rem; margin-top: 4vh; }
+  .vc-call.ringing .vc-avatar { animation: vc-ring 2s ease-out infinite; }
+  .vc-call.speaking .vc-avatar { animation: vc-ring 1.1s ease-out infinite; }
+  @keyframes vc-ring { from { box-shadow: 0 0 0 0 #ffffff66; } to { box-shadow: 0 0 0 1.6rem #ffffff00; } }
+  .vc-captions { flex: 1; min-height: 0; width: min(34rem, 100%); margin: 1.2rem 0; overflow-y: auto; }
+  .vc-captions .vc-log { display: none; border: none; padding: 0; min-height: 0; }
+  .vc-captions.show .vc-log { display: flex; }
+  .vc-captions .vc-log:empty::before { color: #d5d0ee; text-align: center; }
+  .vc-captions .vc-msg.ai { background: #ffffff24; }
+  .vc-captions .vc-msg.user { border-color: #ffffff55; }
+  .vc-captions .vc-who { color: #d5d0ee; }
+  .vc-meter { width: 8rem; height: .3rem; background: #ffffff2e; border-radius: 3px; overflow: hidden; margin-bottom: 1.4rem; }
+  .vc-meter span { display: block; height: 100%; width: 0; background: #ffffff77; transition: width .08s linear; }
+  .vc-meter.open span { background: #4cd38c; }
+  .vc-keys { display: flex; gap: 2rem; }
+  .vc-key { display: flex; flex-direction: column; align-items: center; gap: .4rem; font-size: .82rem; width: 4.4rem; }
+  .vc-keys .vc-round { width: 4.2rem; height: 4.2rem; }
+  @media (prefers-reduced-motion: reduce) { .vc-call .vc-avatar { animation: none !important; } }
   .vc-rec { margin-top: 1rem; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
   .vc-rec:empty { display: none; }
   .vc-rec audio { flex: 1; min-width: 14rem; }
   .vc-rec a { font-size: .85rem; color: var(--accent); }`;
 
   const PREFS_KEY = "voiceChatPrefs";
-  let prefs = { accent: "american" };
+  const ICON_PHONE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>`;
+  const ICON_MUTE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-5.9-.8L15 10.1V11zM4.3 3 3 4.3l6 6V11a3 3 0 0 0 4.2 2.7l1.7 1.7A5 5 0 0 1 7 11H5a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 3-1.1l3.7 3.7 1.3-1.3zM19 11h-2a5 5 0 0 1-.4 1.9l1.5 1.5A7 7 0 0 0 19 11z"/></svg>`;
+  const ICON_CAPTIONS = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM5 11h7v2H5zm10 6H5v-2h10zm4 0h-2v-2h2zm0-4h-5v-2h5z"/></svg>`;
+  const RING_MIN_MS = 4000, RING_MAX_MS = 9000; // how long it rings before they pick up
+  const NO_ANSWER_MS = 35000;
+  let prefs = { accent: "american", captions: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS_KEY)) || {}); } catch (e) {}
   let topicsReady = null;
   let ui = null; // elements of the mounted section
@@ -117,7 +154,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
   if (tabs) tabs.onmessage = ev => {
     if (ev.data === "started" && s) end("השיחה נעצרה כי התחילה שיחה בלשונית אחרת");
   };
-  window.addEventListener("pagehide", () => end());
+  window.addEventListener("pagehide", () => end("", "", true));
 
   function loadTopics() {
     if (!topicsReady) topicsReady = fetch("voice-topics.json").then(r => r.json());
@@ -128,9 +165,12 @@ registerProcessor("pcm-capture", PcmCapture);`;
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
   }
 
+  const READY = "לחצו על הכפתור הירוק כדי לחייג";
+  const initial = contact => contact.name.replace(/^Mr\. /, "").charAt(0);
+
   // ---- UI ----------------------------------------------------------------
   function mount(container, opts) {
-    end();
+    end("", "", true);
     stopSample();
     clearRecording();
     if (!document.getElementById("vc-style")) {
@@ -140,35 +180,26 @@ registerProcessor("pcm-capture", PcmCapture);`;
       document.head.appendChild(style);
     }
     container.innerHTML = `
+      <div class="vc-contact">
+        <div class="vc-avatar" data-vc="avatar" aria-hidden="true"></div>
+        <div class="vc-info"><div class="vc-name" data-vc="name"></div><div class="vc-about" data-vc="about"></div></div>
+        <button class="vc-round dial" data-vc="toggle" aria-label="חיוג" title="חיוג" disabled>${ICON_PHONE}</button>
+      </div>
+      <p class="vc-status" data-vc="status" role="status">טוען…</p>
       <p class="vc-label">מבטא</p>
       <div class="vc-chips" data-vc="accents"></div>
       <p class="vc-label">מיקרופון</p>
       <select class="vc-mic" data-vc="mic"><option value="">ברירת המחדל של המחשב</option></select>
-      <div class="vc-log" data-vc="log" dir="ltr"></div>
-      <div class="vc-rec" data-vc="rec"></div>
-      <div class="vc-bar">
-        <div class="vc-controls">
-          <button class="vc-toggle" data-vc="toggle" disabled>התחלת שיחה</button>
-          <span class="vc-timer" data-vc="timer">10:00</span>
-          <div class="vc-status" data-vc="status"><span class="vc-dot" data-vc="dot"></span><span data-vc="statusText">טוען…</span></div>
-          <button class="next show vc-finish" data-vc="finish">Finish →</button>
-        </div>
-        <div class="vc-meter" data-vc="meter" title="עוצמת המיקרופון"><span data-vc="meterBar"></span></div>
-      </div>`;
+      <div data-vc="logHome"><div class="vc-log" data-vc="log" dir="ltr"></div></div>
+      <div class="vc-rec" data-vc="rec"></div>`;
     const q = name => container.querySelector(`[data-vc="${name}"]`);
     ui = {
       container, opts,
-      accents: q("accents"), mic: q("mic"), log: q("log"), rec: q("rec"), toggle: q("toggle"), timer: q("timer"),
-      status: q("status"), dot: q("dot"), statusText: q("statusText"),
-      meter: q("meter"), meterBar: q("meterBar"), finish: q("finish"),
+      accents: q("accents"), mic: q("mic"), log: q("log"), logHome: q("logHome"), rec: q("rec"),
+      toggle: q("toggle"), status: q("status"),
     };
     const mine = ui;
-    ui.toggle.onclick = () => (s ? end() : start());
-    ui.finish.onclick = () => {
-      const talked = s && s.startedAt ? (Date.now() - s.startedAt) / 1000 : mine.lastTalked || 0;
-      end();
-      opts.onFinish && opts.onFinish(talked);
-    };
+    ui.toggle.onclick = () => { if (!s) start(); };
     ui.accents.onclick = e => {
       const btn = e.target.closest("[data-accent]");
       if (!btn || s) return;
@@ -186,9 +217,13 @@ registerProcessor("pcm-capture", PcmCapture);`;
       if (ui !== mine) return;
       ui.topics = topics;
       if (!topics.accents.some(a => a.id === prefs.accent)) prefs.accent = topics.accents[0].id;
+      ui.contact = (topics.stages[opts.stage] || topics.stages[0]).contact;
+      q("avatar").textContent = initial(ui.contact);
+      q("name").textContent = ui.contact.name;
+      q("about").textContent = ui.contact.about;
       renderAccents();
       ui.toggle.disabled = false;
-      setStatus("מוכן");
+      setStatus(READY);
     }).catch(() => setStatus("לא הצלחתי לטעון את הגדרות השיחה", "error"));
   }
 
@@ -207,7 +242,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
       mine.audio.playbackRate = PLAYBACK_SPEED; // same pace as the conversation (pitch is kept)
       mine.audio.onended = () => {
         URL.revokeObjectURL(url);
-        if (preview === mine) { preview = null; setStatus("מוכן"); }
+        if (preview === mine) { preview = null; setStatus(READY); }
       };
       setStatus(`מבטא ${label} — דוגמה`, "speaking");
       await mine.audio.play();
@@ -246,12 +281,131 @@ registerProcessor("pcm-capture", PcmCapture);`;
     ui.mic.disabled = !!s;
   }
 
+  // During a call the status goes to the call screen, otherwise to the card.
   function setStatus(text, mode = "") {
     if (!ui) return;
-    if (s && s.micWarned && mode !== "error") return; // keep the mic warning visible
-    ui.statusText.textContent = text;
-    ui.status.className = "vc-status" + (mode === "error" ? " error" : "");
-    ui.dot.className = "vc-dot" + (mode === "live" ? " live" : mode === "speaking" ? " speaking" : "");
+    if (s && s.micWarned && mode !== "error") text = null; // keep the mic warning visible
+    const el = s ? s.view.status : ui.status;
+    if (text !== null) {
+      el.textContent = text;
+      el.className = "vc-status" + (mode === "error" ? " error" : "");
+    }
+    if (s) s.view.root.classList.toggle("speaking", mode === "speaking");
+  }
+
+  // ---- Call screen -------------------------------------------------------
+  function openCallScreen() {
+    const root = document.createElement("div");
+    root.className = "vc-call";
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "true");
+    root.setAttribute("aria-label", "שיחת טלפון עם " + ui.contact.name);
+    root.innerHTML = `
+      <div class="vc-avatar" aria-hidden="true">${initial(ui.contact)}</div>
+      <div class="vc-name">${ui.contact.name}</div>
+      <div class="vc-line" data-vc="line" dir="auto"></div>
+      <p class="vc-status" data-vc="status" role="status"></p>
+      <div class="vc-captions" data-vc="captions"></div>
+      <div class="vc-meter" data-vc="meter" title="עוצמת המיקרופון"><span data-vc="meterBar"></span></div>
+      <div class="vc-keys">
+        <div class="vc-key"><button class="vc-round" data-vc="mute" aria-label="השתקה" aria-pressed="false">${ICON_MUTE}</button>השתקה</div>
+        <div class="vc-key"><button class="vc-round hang" data-vc="hang" aria-label="ניתוק">${ICON_PHONE}</button>ניתוק</div>
+        <div class="vc-key"><button class="vc-round" data-vc="cc" aria-label="כתוביות" aria-pressed="false">${ICON_CAPTIONS}</button>כתוביות</div>
+      </div>`;
+    const q = name => root.querySelector(`[data-vc="${name}"]`);
+    const view = { root, line: q("line"), status: q("status"), captions: q("captions"), meter: q("meter"), meterBar: q("meterBar"), hang: q("hang") };
+    const press = (btn, on) => { btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on)); };
+    const showCaptions = () => { view.captions.classList.toggle("show", prefs.captions); press(q("cc"), prefs.captions); };
+    view.hang.onclick = () => end();
+    q("mute").onclick = () => {
+      if (!s || s.view !== view) return;
+      s.muted = !s.muted;
+      press(q("mute"), s.muted);
+      applyMute();
+    };
+    q("cc").onclick = () => { prefs.captions = !prefs.captions; savePrefs(); showCaptions(); };
+    showCaptions();
+    view.captions.appendChild(ui.log);
+    document.body.appendChild(root);
+    view.hang.focus();
+    return view;
+  }
+
+  // A disabled track gives silence to both the partner and the recording.
+  function applyMute() {
+    if (s && s.stream) s.stream.getAudioTracks().forEach(t => { t.enabled = !s.muted; });
+  }
+
+  // ---- Phone sounds ------------------------------------------------------
+  function tone(ctx, out, freqs, at, seconds, volume) {
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(volume / freqs.length, at + 0.01);
+    gain.gain.setValueAtTime(volume / freqs.length, at + seconds - 0.01);
+    gain.gain.linearRampToValueAtTime(0, at + seconds);
+    gain.connect(out);
+    for (const f of freqs) {
+      const osc = ctx.createOscillator();
+      osc.frequency.value = f;
+      osc.connect(gain);
+      osc.start(at);
+      osc.stop(at + seconds);
+    }
+  }
+
+  // Key tones while the number appears, then the Israeli ringback tone
+  // (400 Hz, 1 s on, 3 s off) until they pick up.
+  function dial(session) {
+    const ctx = session.playCtx, line = session.view.line;
+    const later = (ms, fn) => session.timers.push(setTimeout(() => { if (s === session) fn(); }, ms));
+    const out = session.lineOut = ctx.createGain();
+    out.connect(ctx.destination);
+    let ms = 300;
+    [...ui.contact.number].forEach((ch, i) => {
+      if (ch !== "-") {
+        const n = ch === "0" ? 10 : Number(ch) - 1;
+        const freqs = [[697, 770, 852, 941][Math.floor(n / 3)], [1209, 1336, 1477][n % 3]];
+        later(ms, () => tone(ctx, out, n === 10 ? [941, 1336] : freqs, ctx.currentTime + 0.01, 0.12, 0.16));
+        ms += 190;
+      }
+      later(ms - 190, () => { line.textContent = ui.contact.number.slice(0, i + 1); });
+    });
+    ms += 600;
+    later(ms, () => {
+      session.view.root.classList.add("ringing");
+      line.textContent = "מחייג…";
+      const ring = () => { if (!session.startedAt && s === session) tone(ctx, out, [400], ctx.currentTime + 0.01, 1, 0.14); };
+      ring();
+      session.ringId = setInterval(ring, 4000);
+      session.answerAt = Date.now() + RING_MIN_MS + Math.random() * (RING_MAX_MS - RING_MIN_MS);
+      tryAnswer();
+    });
+  }
+
+  // They pick up once it rang long enough AND their "Hello?" has arrived, so
+  // the line is never silent after the pickup.
+  function tryAnswer() {
+    if (!s || s.startedAt || !s.answerAt || !s.greetingReady) return;
+    const wait = s.answerAt - Date.now(), session = s;
+    if (wait > 0) {
+      clearTimeout(s.answerId);
+      s.answerId = setTimeout(() => { if (s === session) tryAnswer(); }, wait);
+      return;
+    }
+    clearInterval(s.ringId);
+    clearTimeout(s.noAnswerId);
+    s.lineOut.disconnect(); // cuts the ring in the middle, like a real pickup
+    s.view.root.classList.remove("ringing");
+    tone(s.playCtx, s.playCtx.destination, [180, 950], s.playCtx.currentTime + 0.01, 0.04, 0.12); // click
+    s.startedAt = Date.now();
+    s.timerId = setInterval(tick, 250);
+    tick();
+    setStatus("");
+    try { startRecording(s); } catch (e) { console.warn("Recording unavailable", e); }
+    s.nextPlayTime = s.playCtx.currentTime + 0.7; // the phone moves to the ear
+    const held = s.held;
+    s.held = [];
+    held.forEach(onServerContent);
   }
 
   function fmt(sec) {
@@ -281,13 +435,15 @@ registerProcessor("pcm-capture", PcmCapture);`;
     // A mic that stays at digital silence is the wrong device (e.g. a virtual
     // VoiceMeeter input), not a quiet room: tell the learner to pick another.
     s.micPeak = Math.max(s.micPeak, rms);
-    if (!s.micWarned && now - s.micSince > 4000 && s.micPeak < 0.001) {
+    if (s.muted) s.micSince = now;
+    else if (!s.micWarned && now - s.micSince > 4000 && s.micPeak < 0.001) {
       s.micWarned = true;
       const label = s.stream.getAudioTracks()[0].label;
-      setStatus(`לא מגיע קול מהמיקרופון${label ? ` "${label}"` : ""}: סיימו את השיחה ובחרו מיקרופון אחר`, "error");
+      setStatus(`לא מגיע קול מהמיקרופון${label ? ` "${label}"` : ""}: נתקו ובחרו מיקרופון אחר`, "error");
     }
-    ui.meterBar.style.width = Math.min(100, rms * 400) + "%";
-    ui.meter.classList.toggle("open", open);
+    if (s.micWarned && s.micPeak >= 0.001) { s.micWarned = false; setStatus(""); } // sound arrived after all
+    s.view.meterBar.style.width = Math.min(100, rms * 400) + "%";
+    s.view.meter.classList.toggle("open", open);
     return open ? chunk : new Int16Array(chunk.length);
   }
 
@@ -295,7 +451,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
   function bubble(role) {
     const el = document.createElement("div");
     el.className = "vc-msg " + role;
-    el.innerHTML = `<span class="vc-who">${role === "ai" ? "Partner" : "You"}</span><span class="vc-text"></span>`;
+    el.innerHTML = `<span class="vc-who">${role === "ai" ? ui.contact.name : "You"}</span><span class="vc-text"></span>`;
     ui.log.appendChild(el);
     return el;
   }
@@ -392,9 +548,9 @@ registerProcessor("pcm-capture", PcmCapture);`;
     src.onended = () => {
       if (s !== session) return;
       s.sources.delete(src);
-      if (!s.sources.size) setStatus("מקשיב — אפשר לדבר", "live");
+      if (!s.sources.size) setStatus("אפשר לדבר");
     };
-    setStatus("השותף מדבר — אפשר לקטוע", "speaking");
+    setStatus("", "speaking");
   }
 
   // Barge-in: drop everything queued so the AI goes quiet immediately.
@@ -409,13 +565,12 @@ registerProcessor("pcm-capture", PcmCapture);`;
   function onServerMessage(msg) {
     if (msg.setupComplete) {
       s.ready = true;
-      // The learner opens the conversation: the partner waits for their hello.
-      const first = !s.startedAt;
-      if (first) {
-        s.startedAt = Date.now();
-        s.timerId = setInterval(tick, 250);
+      if (s.startedAt) setStatus("אפשר לדבר");
+      else if (!s.greetingReady) {
+        // Ask for the greeting while it still rings; it plays at the pickup.
+        s.held = [];
+        send({ realtimeInput: { text: "(Your phone is ringing. You pick it up now and speak first: just a short, natural \"Hello?\", then wait for the caller.)" } });
       }
-      setStatus(first ? "מקשיב — תפתחו אתם את השיחה" : "מקשיב — אפשר לדבר", "live");
       return;
     }
     if (msg.sessionResumptionUpdate) {
@@ -434,11 +589,20 @@ registerProcessor("pcm-capture", PcmCapture);`;
     }
     const c = msg.serverContent;
     if (!c) return;
+    if (s.startedAt) { onServerContent(c); return; }
+    s.held.push(c);
+    if (c.modelTurn && (c.modelTurn.parts || []).some(p => p.inlineData && p.inlineData.data)) {
+      s.greetingReady = true;
+      tryAnswer();
+    }
+  }
+
+  function onServerContent(c) {
     if (c.interrupted) {
       stopPlayback();
       if (s.aiBubble) s.aiBubble.classList.add("interrupted");
       s.aiBubble = null;
-      setStatus("מקשיב — אפשר לדבר", "live");
+      setStatus("אפשר לדבר");
     }
     if (c.inputTranscription) appendText("user", c.inputTranscription.text);
     if (c.modelTurn || c.outputTranscription) s.userBubble = null; // user's turn is over
@@ -481,7 +645,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
         reconnect();
       } else {
         const why = ev.reason ? ` (${ev.reason})` : ev.code !== 1000 ? ` (code ${ev.code})` : "";
-        end(s.startedAt ? "השיחה נותקה" + why : "החיבור נכשל" + why, "error");
+        end(s.startedAt ? "השיחה נותקה" + why : "החיוג נכשל" + why, "error");
       }
     };
   }
@@ -504,8 +668,9 @@ registerProcessor("pcm-capture", PcmCapture);`;
   function tick() {
     if (!s) return;
     const left = remaining();
-    ui.timer.textContent = fmt(left);
-    ui.timer.classList.toggle("low", left <= 60);
+    // Counts up like a phone; the last minute counts down.
+    s.view.line.textContent = left <= 60 ? `נשארו ${fmt(left)}` : fmt((Date.now() - s.startedAt) / 1000);
+    s.view.line.classList.toggle("low", left <= 60);
     if (left <= 0) end("נגמרו 10 הדקות — כל הכבוד!");
   }
 
@@ -552,8 +717,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
     clearRecording();
     ui.toggle.disabled = true;
     ui.log.textContent = "";
-    ui.timer.classList.remove("low");
-    setStatus("מתחבר…");
+    setStatus("");
     if (tabs) tabs.postMessage("started");
     // Create the audio contexts inside the click so Chrome lets them play.
     s = {
@@ -561,11 +725,28 @@ registerProcessor("pcm-capture", PcmCapture);`;
       playCtx: new AudioContext({ sampleRate: OUT_RATE }),
       ui, sources: new Set(), nextPlayTime: 0, stretch: new Stretcher(PLAYBACK_SPEED), reconnects: 0,
       resumeHandle: null, startedAt: 0, micSince: 0, micPeak: 0, micWarned: false, noiseFloor: GATE_MIN, gateUntil: 0, aiBubble: null, userBubble: null,
+      view: openCallScreen(), muted: false, timers: [], held: [], greetingReady: false, answerAt: 0,
     };
     const session = s;
     renderAccents();
     ui.mic.disabled = true;
+    dial(session);
     try {
+      // The mic first: the permission prompt may take longer than the token lives.
+      // Chrome ignores an "ideal" deviceId, so ask for the chosen mic exactly
+      // and fall back to the default if it was unplugged.
+      const audio = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+      const stream = await (prefs.micId
+        ? navigator.mediaDevices.getUserMedia({ audio: { ...audio, deviceId: { exact: prefs.micId } } })
+          .catch(e => e.name === "OverconstrainedError" || e.name === "NotFoundError"
+            ? navigator.mediaDevices.getUserMedia({ audio }) : Promise.reject(e))
+        : navigator.mediaDevices.getUserMedia({ audio }));
+      if (s !== session) { stream.getTracks().forEach(t => t.stop()); return; }
+      s.stream = stream;
+      applyMute();
+      s.micSince = performance.now();
+      renderMics();
+
       let res;
       try {
         res = await fetch("api/live-token", {
@@ -580,20 +761,6 @@ registerProcessor("pcm-capture", PcmCapture);`;
       if (!res.ok) throw new Error(auth.error || `שגיאה ${res.status}`);
       if (s !== session) return;
       s.auth = auth;
-      ui.timer.textContent = fmt(auth.maxSeconds);
-
-      // Chrome ignores an "ideal" deviceId, so ask for the chosen mic exactly
-      // and fall back to the default if it was unplugged.
-      const audio = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
-      const stream = await (prefs.micId
-        ? navigator.mediaDevices.getUserMedia({ audio: { ...audio, deviceId: { exact: prefs.micId } } })
-          .catch(e => e.name === "OverconstrainedError" || e.name === "NotFoundError"
-            ? navigator.mediaDevices.getUserMedia({ audio }) : Promise.reject(e))
-        : navigator.mediaDevices.getUserMedia({ audio }));
-      if (s !== session) { stream.getTracks().forEach(t => t.stop()); return; }
-      s.stream = stream;
-      s.micSince = performance.now();
-      renderMics();
       const workletUrl = URL.createObjectURL(new Blob([CAPTURE_WORKLET], { type: "text/javascript" }));
       await s.micCtx.audioWorklet.addModule(workletUrl);
       URL.revokeObjectURL(workletUrl);
@@ -602,45 +769,55 @@ registerProcessor("pcm-capture", PcmCapture);`;
       node.port.onmessage = ev => {
         if (s !== session) return;
         const pcm = gate(new Int16Array(ev.data));
-        if (s.ready) {
+        if (s.ready && s.startedAt) {
           send({ realtimeInput: { audio: { data: toBase64(pcm.buffer), mimeType: `audio/pcm;rate=${IN_RATE}` } } });
         }
       };
       s.micCtx.createMediaStreamSource(s.stream).connect(node);
-      try { startRecording(s); } catch (e) { console.warn("Recording unavailable", e); }
 
       connect();
-      ui.toggle.textContent = "סיום שיחה";
-      ui.toggle.classList.add("stop");
-      ui.toggle.disabled = false;
+      s.noAnswerId = setTimeout(() => { if (s === session) end("אין מענה — נסו לחייג שוב", "error"); }, NO_ANSWER_MS);
     } catch (err) {
       const msg = err.name === "NotAllowedError" ? "אין הרשאה למיקרופון" : err.message;
       if (s === session) end(msg, "error");
     }
   }
 
-  function end(message = "השיחה הסתיימה", mode = "") {
+  // quiet: leaving the page, so no hang-up tones and no "call ended" screen.
+  function end(message = "", mode = "", quiet = false) {
     if (!s) return;
     const old = s;
     s = null;
     clearInterval(old.timerId);
+    clearInterval(old.ringId);
+    clearTimeout(old.answerId);
+    clearTimeout(old.noAnswerId);
+    old.timers.forEach(clearTimeout);
+    if (old.lineOut) old.lineOut.disconnect();
     if (old.ws) { old.ws.onclose = null; try { old.ws.close(1000); } catch (e) {} }
     for (const src of old.sources) { try { src.stop(); } catch (e) {} }
     if (old.recorder && old.recorder.state !== "inactive") old.recorder.stop();
     if (old.stream) old.stream.getTracks().forEach(t => t.stop());
     old.micCtx.close().catch(() => {});
-    old.playCtx.close().catch(() => {});
+    const seconds = old.startedAt ? (Date.now() - old.startedAt) / 1000 : 0;
+    old.ui.logHome.appendChild(old.ui.log);
+    const close = () => { old.view.root.remove(); old.playCtx.close().catch(() => {}); };
+    if (quiet) close();
+    else {
+      const now = old.playCtx.currentTime;
+      for (let i = 0; i < 3; i++) tone(old.playCtx, old.playCtx.destination, [400], now + 0.05 + i * 0.4, 0.2, 0.12);
+      old.view.root.classList.remove("ringing", "speaking");
+      old.view.root.querySelectorAll("button").forEach(b => { b.disabled = true; });
+      old.view.line.textContent = "השיחה הסתיימה";
+      old.view.status.textContent = "";
+      setTimeout(close, 1300);
+    }
     if (!ui || !ui.container.isConnected) return;
-    if (old.startedAt) ui.lastTalked = (Date.now() - old.startedAt) / 1000;
-    ui.meterBar.style.width = "0";
-    ui.meter.classList.remove("open");
-    ui.toggle.textContent = "התחלת שיחה";
-    ui.toggle.classList.remove("stop");
     ui.toggle.disabled = false;
     ui.mic.disabled = false;
     renderAccents();
-    setStatus(message, mode);
+    setStatus(message || (seconds ? `השיחה הסתיימה · ${fmt(seconds)}` : READY), mode);
   }
 
-  window.VoiceChat = { mount, stop: () => { stopSample(); end(); } };
+  window.VoiceChat = { mount, stop: () => { stopSample(); end("", "", true); } };
 })();
