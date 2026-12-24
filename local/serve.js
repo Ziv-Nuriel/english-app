@@ -52,19 +52,25 @@ Language:
 - Be warm, easygoing and encouraging.`;
 
 // Builds the locked session setup for one stage + accent.
-// The learner picks a man's or a woman's voice; otherwise it fits the person being called.
-function voiceFor(accent, gender) {
-  return (accent.voices && accent.voices[gender]) || accent.voice;
-}
-function liveSetup(stage, accent, material = [], gender) {
-  const voice = voiceFor(accent, ["male", "female"].includes(gender) ? gender : stage.contact && stage.contact.gender);
+// Every accent is a person (contact in voice-topics.json) with one fixed voice.
+const callVoice = accent => accent.callVoice || accent.voice;
+const helloText = c => `Hi, I'm ${c.name}, from ${c.cityEn}. Give me a call, and let's talk!`;
+function liveSetup(stage, accent, material = []) {
+  const voice = callVoice(accent), me = accent.contact;
   const prompt = `${LIVE_BASE_PROMPT}
 
 Accent:
 - ${accent.instruction}
 
+Who you are:
+- Your name is ${me.name}. You are ${me.age}, you live in ${me.cityEn}, and you work as a ${me.jobEn}.
+- Your hobbies: ${me.hobbies.map(h => h.en).join("; ")}.
+- ${me.factEn}
+- The learner read this profile before calling, so they may ask about it. Answer from it, and make up small, believable details that fit. Mention a hobby only when it comes up naturally; never list them.
+- Stay this person for the whole conversation.
+
 Today's role-play (stage: ${stage.title}):
-- ${stage.scenario} Stay in this role for the whole conversation.
+- ${stage.scenario}
 - Practice focus: ${stage.focus}
 - Pay special attention to mistakes related to this focus.${material.length ? `
 - The learner just practiced these sentences in the app. Reuse their words and structures in what you say, and steer the talk to situations where the learner needs them:
@@ -72,7 +78,7 @@ ${material.map(m => `  - ${m}`).join("\n")}` : ""}
 
 How to start:
 - This is a phone call. The learner dialed your number, and you just picked up. You don't know who is calling yet.
-- You speak first, exactly like a real person answering their phone: a very short "Hello?" or "Hey, hello?", maybe with your name ("Hello, ${(stage.contact && stage.contact.name) || "hi"} speaking."). Nothing more. Then wait for the caller.
+- You speak first, exactly like a real person answering their phone: a very short "Hello?" or "Hey, hello?", maybe with your name ("Hello, ${me.name} speaking."). Nothing more. Then wait for the caller.
 - When they answer, react like someone happy to get the call, with short, friendly small talk. If the role-play describes meeting in person, treat it as something you already did: now you are on the phone.
 - Do NOT jump straight into your story, your opinions or the practice topic.
 - When the learner says goodbye, say a short, warm goodbye, like at the end of a phone call.
@@ -150,7 +156,7 @@ async function handleLiveToken(req, res) {
   const accent = topics.accents.find(a => a.id === choice.accent) || topics.accents[0];
   const material = Array.isArray(choice.material)
     ? choice.material.filter(m => typeof m === "string").slice(0, 20).map(m => m.slice(0, 160)) : [];
-  const setup = liveSetup(stage, accent, material, choice.gender);
+  const setup = liveSetup(stage, accent, material);
 
   const now = Date.now();
   const response = await fetch(`https://generativelanguage.googleapis.com/${LIVE_API_VERSION}/auth_tokens`, {
@@ -185,7 +191,6 @@ async function handleLiveToken(req, res) {
 // a real conversation, then cached on disk (keyed by voice + instructions,
 // so editing an accent or the base prompt regenerates it).
 const SAMPLES_DIR = path.join(__dirname, "accent-samples");
-const SAMPLE_TEXT = "Hi there! This is how I sound. Let's practice English together.";
 const samplesInProgress = new Map();
 
 function wavFile(pcm, rate) {
@@ -198,7 +203,7 @@ function wavFile(pcm, rate) {
 }
 
 // text / voiceName: other lines and voices for the same accent (local/make-dialogue-audio.js).
-function generateSample(accent, key, text = SAMPLE_TEXT, voiceName = accent.voice) {
+function generateSample(accent, key, text, voiceName = accent.voice) {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/" +
       `google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key)}`);
@@ -253,24 +258,22 @@ async function handleAccentSample(req, res) {
   if (!ALLOWED_ORIGINS.includes(req.headers.origin) && !ALLOWED_ORIGINS.some(o => (req.headers.referer || "").startsWith(o + "/"))) {
     return fail(403, "Forbidden origin");
   }
-  const query = new URL(req.url, "http://localhost").searchParams;
-  const id = query.get("accent");
+  const id = new URL(req.url, "http://localhost").searchParams.get("accent");
   const topics = JSON.parse(fs.readFileSync(TOPICS_FILE, "utf8"));
   const accent = topics.accents.find(a => a.id === id);
   if (!accent) return fail(404, "Unknown accent");
 
-  const nameFor = voice => `${accent.id}-${require("crypto").createHash("sha1").update(voice + "|" + accent.instruction + "|" + SAMPLE_TEXT + "|" + LIVE_BASE_PROMPT).digest("hex").slice(0, 10)}.wav`;
-  const voice = voiceFor(accent, query.get("gender"));
-  const current = ["male", "female", ""].map(g => nameFor(voiceFor(accent, g))); // both voices stay cached
-  const file = path.join(SAMPLES_DIR, nameFor(voice));
+  const voice = callVoice(accent), text = helloText(accent.contact);
+  const hash = require("crypto").createHash("sha1").update(voice + "|" + accent.instruction + "|" + text + "|" + LIVE_BASE_PROMPT).digest("hex").slice(0, 10);
+  const file = path.join(SAMPLES_DIR, `${accent.id}-${hash}.wav`);
   if (!fs.existsSync(file)) {
     const key = geminiKey();
     if (!key) return fail(503, "Missing GEMINI_API_KEY: fill it in the .env file");
     if (!samplesInProgress.has(file)) {
-      samplesInProgress.set(file, generateSample(accent, key, SAMPLE_TEXT, voice).then(wav => {
+      samplesInProgress.set(file, generateSample(accent, key, text, voice).then(wav => {
         fs.mkdirSync(SAMPLES_DIR, { recursive: true });
         for (const old of fs.readdirSync(SAMPLES_DIR)) {
-          if (old.startsWith(accent.id + "-") && !current.includes(old)) fs.unlinkSync(path.join(SAMPLES_DIR, old));
+          if (old.startsWith(accent.id + "-")) fs.unlinkSync(path.join(SAMPLES_DIR, old));
         }
         fs.writeFileSync(file, wav);
       }).finally(() => samplesInProgress.delete(file)));

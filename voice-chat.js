@@ -41,16 +41,6 @@ registerProcessor("pcm-capture", PcmCapture);`;
 
   const CSS = `
   .vc-label { font-size: .8rem; font-weight: 600; color: var(--ink-soft); margin: 0 0 .4rem; }
-  .vc-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
-  .vc-chip {
-    font: inherit; font-weight: 500; font-size: .85rem;
-    padding: .4rem .75rem; border-radius: 6px; cursor: pointer;
-    background: var(--card); color: var(--ink); border: 1px solid var(--rule);
-  }
-  .vc-chip:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-  .vc-chip.active { background: var(--accent); border-color: var(--accent); color: var(--paper); }
-  .vc-chip:disabled { cursor: default; }
-  .vc-chip:disabled:not(.active) { opacity: .45; }
   .vc-mic {
     font: inherit; font-size: .85rem; max-width: 100%; margin-bottom: 1rem;
     padding: .4rem .6rem; border-radius: 6px;
@@ -76,17 +66,33 @@ registerProcessor("pcm-capture", PcmCapture);`;
     color: var(--ink-soft); margin-bottom: .15rem;
   }
   .vc-msg.interrupted .vc-text::after { content: " …"; color: var(--ink-soft); }
-  .vc-contact {
-    display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem;
-    padding: 1rem; border: 1px solid var(--rule); border-radius: 16px;
+  .vc-people { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; margin-bottom: 1rem; }
+  @media (max-width: 560px) { .vc-people { grid-template-columns: repeat(3, 1fr); } }
+  .vc-person {
+    font: inherit; color: var(--ink); background: var(--card); cursor: pointer; padding: .6rem .3rem;
+    border: 2px solid var(--rule); border-radius: 14px; display: grid; justify-items: center; gap: .15rem;
   }
-  .vc-contact .vc-info { flex: 1; min-width: 0; }
+  .vc-person:hover { border-color: var(--accent); }
+  .vc-person.active { border-color: var(--accent); background: var(--accent-soft); }
+  .vc-person:focus-visible { outline: 3px solid var(--highlight); outline-offset: 2px; }
+  .vc-person .vc-avatar { width: 3rem; height: 3rem; }
+  .vc-person b { font-size: .92rem; }
+  .vc-person small { font-size: .78rem; color: var(--ink-soft); }
+  .vc-card { border: 1px solid var(--rule); border-radius: 18px; padding: 1.1rem; margin-bottom: .8rem; min-height: 19rem; }
+  .vc-top { display: flex; align-items: center; gap: 1rem; }
+  .vc-top .vc-info { flex: 1; min-width: 0; }
+  .vc-top .vc-avatar { width: 5.2rem; height: 5.2rem; }
+  .vc-flag { width: 1.5rem; height: 1rem; border-radius: 3px; vertical-align: -.1rem; margin-inline-start: .4rem; box-shadow: 0 0 0 1px #0002; }
+  .vc-card h4 { font-size: .8rem; font-weight: 600; color: var(--ink-soft); margin: 1rem 0 .4rem; }
+  .vc-hobbies { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+  .vc-hobbies li { background: var(--accent-soft); border-radius: 99px; padding: .3rem .75rem; font-size: .88rem; }
+  .vc-card p { margin: 0; font-size: .92rem; line-height: 1.5; }
   .vc-name { font-weight: 700; font-size: 1.15rem; }
   .vc-about { color: var(--ink-soft); font-size: .88rem; }
+  .vc-avatar svg { width: 100%; height: 100%; display: block; }
   .vc-avatar {
     width: 3.4rem; height: 3.4rem; border-radius: 50%; flex: none;
-    display: grid; place-items: center; font-size: 1.5rem; font-weight: 600;
-    background: var(--accent); color: #fff;
+    overflow: hidden;
   }
   .vc-round {
     width: 3.6rem; height: 3.6rem; border-radius: 50%; border: none; flex: none;
@@ -113,7 +119,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
   .vc-line.low { color: #ffb3b5; }
   .vc-call .vc-status { color: #d5d0ee; text-align: center; margin: .3rem 0 0; }
   .vc-call .vc-status.error { color: #ffb3b5; }
-  .vc-call .vc-avatar { width: 7rem; height: 7rem; font-size: 3rem; margin-top: 4vh; }
+  .vc-call .vc-avatar { width: 7.5rem; height: 7.5rem; margin-top: 4vh; }
   .vc-call.ringing .vc-avatar { animation: vc-ring 2s ease-out infinite; }
   .vc-call.speaking .vc-avatar { animation: vc-ring 1.1s ease-out infinite; }
   @keyframes vc-ring { from { box-shadow: 0 0 0 0 #ffffff66; } to { box-shadow: 0 0 0 1.6rem #ffffff00; } }
@@ -166,7 +172,42 @@ registerProcessor("pcm-capture", PcmCapture);`;
   }
 
   const READY = "לחצו על הכפתור הירוק כדי לחייג";
-  const initial = contact => contact.name.replace(/^Mr\. /, "").charAt(0);
+
+  // Drawn portraits and flags (Windows has no flag emoji).
+  function portrait({ look: l }) {
+    const back = {
+      long: `<path d="M24 46C22 14 78 14 76 46L82 88H18Z" fill="${l.hair}"/>`,
+      bob: `<path d="M23 46C21 14 79 14 77 46L78 68Q50 76 22 68Z" fill="${l.hair}"/>`,
+    }[l.style] || "";
+    const top = {
+      long: `<path d="M29 45C27 18 73 18 71 45Q62 30 47 29Q38 39 29 45Z" fill="${l.hair}"/>`,
+      bob: `<path d="M29 45C27 18 73 18 71 45Q66 33 50 33T29 45Z" fill="${l.hair}"/>`,
+      short: `<path d="M28 44C25 15 75 15 72 44Q69 32 60 31Q45 34 34 30Q30 36 28 44Z" fill="${l.hair}"/>`,
+      wavy: `<path d="M27 50C20 12 80 10 73 50Q72 35 63 31Q56 38 47 31Q41 38 34 33Q29 40 27 50Z" fill="${l.hair}"/>`,
+      curly: `<g fill="${l.hair}"><circle cx="31" cy="34" r="8"/><circle cx="39" cy="25" r="9"/><circle cx="51" cy="22" r="9"/><circle cx="62" cy="26" r="9"/><circle cx="69" cy="35" r="8"/><path d="M31 36Q50 24 69 36L66 28H34Z"/></g>`,
+    }[l.style];
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${l.bg}"/>${back}
+      <path d="M14 100Q16 78 40 75H60Q84 78 86 100Z" fill="${l.shirt}"/><path d="M42 62H58V76Q50 84 42 76Z" fill="${l.skin}"/>
+      <ellipse cx="50" cy="48" rx="21" ry="24" fill="${l.skin}"/>
+      ${l.beard ? `<path d="M29 50Q30 74 50 75Q70 74 71 50Q66 59 58 58Q50 55 42 58Q34 59 29 50Z" fill="${l.hair}"/>` : ""}
+      ${top}
+      <g fill="#2a2030"><circle cx="42" cy="47" r="2.4"/><circle cx="58" cy="47" r="2.4"/></g>
+      <g fill="none" stroke="${l.hair}" stroke-width="2" stroke-linecap="round"><path d="M38 41Q42 38.500 46 41M54 41Q58 38.500 62 41"/></g>
+      ${l.freckles ? `<g fill="#c98a5e"><circle cx="37" cy="54" r=".9"/><circle cx="40" cy="56" r=".9"/><circle cx="60" cy="56" r=".9"/><circle cx="63" cy="54" r=".9"/></g>` : ""}
+      ${l.glasses ? `<g fill="none" stroke="#2a2030" stroke-width="1.6"><circle cx="42" cy="47" r="6.500"/><circle cx="58" cy="47" r="6.500"/><path d="M48.500 47H51.500"/></g>` : ""}
+      ${l.mustache ? `<path d="M40 59Q45 54 50 57Q55 54 60 59Q54 61 50 59Q46 61 40 59Z" fill="${l.hair}"/>` : ""}
+      <path d="M43 61.500Q50 68 57 61.500Q50 63.500 43 61.500Z" fill="#fff" stroke="#9c4a3c" stroke-width="1.200"/></svg>`;
+  }
+  const UNION = `<path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#c8102e" stroke-width="1.500" d="M0 0l30 20M30 0L0 20"/><path stroke="#fff" stroke-width="6" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="3.500" d="M15 0v20M0 10h30"/>`;
+  const FLAGS = {
+    american: `<path fill="#fff" d="M0 0h30v20H0z"/><path stroke="#b22234" stroke-width="1.540" d="M0 .77h30M0 3.850h30M0 6.920h30M0 10h30M0 13.080h30M0 16.150h30M0 19.230h30"/><path fill="#3c3b6e" d="M0 0h13v10.770H0z"/><path stroke="#fff" stroke-width="1" stroke-dasharray="1 1.500" d="M1.500 2.500h10M1.500 5.400h10M1.500 8.300h10"/>`,
+    british: UNION,
+    australian: `<path fill="#012169" d="M0 0h30v20H0z"/><svg width="15" height="10" viewBox="0 0 30 20">${UNION}</svg><g fill="#fff"><circle cx="7.500" cy="15" r="1.800"/><circle cx="22.500" cy="3.500" r="1.100"/><circle cx="22.500" cy="16.500" r="1.100"/><circle cx="18.500" cy="9" r="1.100"/><circle cx="26.500" cy="8" r="1.100"/></g>`,
+    irish: `<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#169b62" d="M0 0h10v20H0z"/><path fill="#ff883e" d="M20 0h10v20H20z"/>`,
+    indian: `<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#ff9933" d="M0 0h30v6.670H0z"/><path fill="#138808" d="M0 13.330h30V20H0z"/><circle cx="15" cy="10" r="2.500" fill="none" stroke="#000080" stroke-width=".7"/>`,
+    israeli: `<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#0038b8" d="M0 2h30v3H0zM0 15h30v3H0z"/><path fill="none" stroke="#0038b8" stroke-width=".8" d="M15 6.500l3 5.200h-6zM15 13.500l-3-5.200h6z"/>`,
+  };
+  const flag = id => FLAGS[id] ? `<svg class="vc-flag" viewBox="0 0 30 20" aria-hidden="true">${FLAGS[id]}</svg>` : "";
 
   // ---- UI ----------------------------------------------------------------
   function mount(container, opts) {
@@ -179,17 +220,12 @@ registerProcessor("pcm-capture", PcmCapture);`;
       style.textContent = CSS;
       document.head.appendChild(style);
     }
+    container.dir = "rtl";
     container.innerHTML = `
-      <div class="vc-contact">
-        <div class="vc-avatar" data-vc="avatar" aria-hidden="true"></div>
-        <div class="vc-info"><div class="vc-name" data-vc="name"></div><div class="vc-about" data-vc="about"></div></div>
-        <button class="vc-round dial" data-vc="toggle" aria-label="חיוג" title="חיוג" disabled>${ICON_PHONE}</button>
-      </div>
+      <p class="vc-label">עם מי מדברים?</p>
+      <div class="vc-people" data-vc="accents"></div>
+      <div class="vc-card" data-vc="card"></div>
       <p class="vc-status" data-vc="status" role="status">טוען…</p>
-      <p class="vc-label">מבטא</p>
-      <div class="vc-chips" data-vc="accents"></div>
-      <p class="vc-label">קול</p>
-      <div class="vc-chips" data-vc="genders"></div>
       <p class="vc-label">מיקרופון</p>
       <select class="vc-mic" data-vc="mic"><option value="">ברירת המחדל של המחשב</option></select>
       <div data-vc="logHome"><div class="vc-log" data-vc="log" dir="ltr"></div></div>
@@ -197,26 +233,19 @@ registerProcessor("pcm-capture", PcmCapture);`;
     const q = name => container.querySelector(`[data-vc="${name}"]`);
     ui = {
       container, opts,
-      accents: q("accents"), genders: q("genders"), mic: q("mic"), log: q("log"), logHome: q("logHome"), rec: q("rec"),
-      toggle: q("toggle"), status: q("status"),
+      accents: q("accents"), card: q("card"), mic: q("mic"), log: q("log"), logHome: q("logHome"), rec: q("rec"),
+      status: q("status"),
     };
     const mine = ui;
-    ui.toggle.onclick = () => { if (!s) start(); };
+    ui.card.onclick = e => { if (!s && e.target.closest(".dial")) start(); };
     ui.accents.onclick = e => {
       const btn = e.target.closest("[data-accent]");
       if (!btn || s) return;
       prefs.accent = btn.dataset.accent;
       savePrefs();
       renderAccents();
+      ui.accents.querySelector(".active").focus({ preventScroll: true }); // the buttons were redrawn
       playSample(btn.dataset.accent);
-    };
-    ui.genders.onclick = e => {
-      const btn = e.target.closest("[data-gender]");
-      if (!btn || s) return;
-      prefs.gender = btn.dataset.gender;
-      savePrefs();
-      renderAccents();
-      playSample(prefs.accent);
     };
     ui.mic.onchange = () => {
       prefs.micId = ui.mic.value;
@@ -227,12 +256,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
       if (ui !== mine) return;
       ui.topics = topics;
       if (!topics.accents.some(a => a.id === prefs.accent)) prefs.accent = topics.accents[0].id;
-      ui.contact = (topics.stages[opts.stage] || topics.stages[0]).contact;
-      q("avatar").textContent = initial(ui.contact);
-      q("name").textContent = ui.contact.name;
-      q("about").textContent = ui.contact.about;
       renderAccents();
-      ui.toggle.disabled = false;
       setStatus(READY);
     }).catch(() => setStatus("לא הצלחתי לטעון את הגדרות השיחה", "error"));
   }
@@ -241,10 +265,10 @@ registerProcessor("pcm-capture", PcmCapture);`;
   async function playSample(id) {
     stopSample();
     const mine = preview = { audio: null };
-    const label = ui.topics.accents.find(a => a.id === id).label;
-    setStatus(`טוען דוגמה של מבטא ${label}…`);
+    const name = ui.topics.accents.find(a => a.id === id).contact.name;
+    setStatus(`טוען את הקול של ${name}…`);
     try {
-      const res = await fetch("api/accent-sample?accent=" + encodeURIComponent(id) + "&gender=" + gender());
+      const res = await fetch("api/accent-sample?accent=" + encodeURIComponent(id));
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `שגיאה ${res.status}`);
       const url = URL.createObjectURL(await res.blob());
       if (preview !== mine || s) { URL.revokeObjectURL(url); return; }
@@ -254,7 +278,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
         URL.revokeObjectURL(url);
         if (preview === mine) { preview = null; setStatus(READY); }
       };
-      setStatus(`מבטא ${label} — דוגמה`, "speaking");
+      setStatus(`הקול של ${name}`, "speaking");
       await mine.audio.play();
     } catch (err) {
       if (preview === mine) {
@@ -269,17 +293,32 @@ registerProcessor("pcm-capture", PcmCapture);`;
     preview = null;
   }
 
-  // The voice the learner picked, or the one that fits the person being called.
-  const gender = () => prefs.gender || ui.contact.gender;
-
+  // The people to call, and the profile of the chosen one (like a taxi driver's card).
   function renderAccents() {
     if (!ui || !ui.topics) return;
+    const chosen = ui.topics.accents.find(a => a.id === prefs.accent), c = ui.contact = chosen.contact;
+    const off = s ? " disabled" : "";
     ui.accents.innerHTML = ui.topics.accents.map(a =>
-      `<button class="vc-chip${a.id === prefs.accent ? " active" : ""}" data-accent="${a.id}"${s ? " disabled" : ""}>${a.label}</button>`
+      `<button class="vc-person${a === chosen ? " active" : ""}" data-accent="${a.id}" aria-pressed="${a === chosen}"${off}>
+        <span class="vc-avatar">${portrait(a.contact)}</span><b>${a.contact.name}</b><small>${a.label}</small></button>`
     ).join("");
-    ui.genders.innerHTML = [["male", "גבר"], ["female", "אישה"]].map(([id, label]) =>
-      `<button class="vc-chip${id === gender() ? " active" : ""}" data-gender="${id}"${s ? " disabled" : ""}>${label}</button>`
-    ).join("");
+    const stage = ui.topics.stages[ui.opts.stage] || ui.topics.stages[0];
+    ui.card.innerHTML = `
+      <div class="vc-top">
+        <div class="vc-avatar">${portrait(c)}</div>
+        <div class="vc-info">
+          <div class="vc-name"><bdi>${c.name}</bdi>${flag(chosen.id)}</div>
+          <div class="vc-about">${c.job} · ${c.age}</div>
+          <div class="vc-about">${c.city} · מבטא ${chosen.label}</div>
+        </div>
+        <button class="vc-round dial" aria-label="חיוג אל ${c.name}" title="חיוג"${off}>${ICON_PHONE}</button>
+      </div>
+      <h4>תחביבים</h4>
+      <ul class="vc-hobbies">${c.hobbies.map(h => `<li>${h.icon} ${h.he}</li>`).join("")}</ul>
+      <h4>כדאי לדעת</h4>
+      <p>${c.fact}</p>
+      <h4>על מה מדברים היום</h4>
+      <p dir="ltr">${stage.brief.replace("{name}", c.name)}</p>`;
   }
 
   // Device names are only listed once the site has mic permission, so this
@@ -317,7 +356,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
     root.setAttribute("aria-modal", "true");
     root.setAttribute("aria-label", "שיחת טלפון עם " + ui.contact.name);
     root.innerHTML = `
-      <div class="vc-avatar" aria-hidden="true">${initial(ui.contact)}</div>
+      <div class="vc-avatar" aria-hidden="true">${portrait(ui.contact)}</div>
       <div class="vc-name">${ui.contact.name}</div>
       <div class="vc-line" data-vc="line" dir="auto"></div>
       <p class="vc-status" data-vc="status" role="status"></p>
@@ -731,7 +770,6 @@ registerProcessor("pcm-capture", PcmCapture);`;
     if (!ui) return;
     stopSample();
     clearRecording();
-    ui.toggle.disabled = true;
     ui.log.textContent = "";
     setStatus("");
     if (tabs) tabs.postMessage("started");
@@ -768,7 +806,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
         res = await fetch("api/live-token", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ stage: ui.opts.stage, accent: prefs.accent, gender: gender(), material: ui.opts.material || [] }),
+          body: JSON.stringify({ stage: ui.opts.stage, accent: prefs.accent, material: ui.opts.material || [] }),
         });
       } catch (e) {
         throw new Error("שיחה קולית עובדת רק דרך השרת המקומי (open.vbs)");
@@ -829,7 +867,6 @@ registerProcessor("pcm-capture", PcmCapture);`;
       setTimeout(close, 1300);
     }
     if (!ui || !ui.container.isConnected) return;
-    ui.toggle.disabled = false;
     ui.mic.disabled = false;
     renderAccents();
     setStatus(message || (seconds ? `השיחה הסתיימה · ${fmt(seconds)}` : READY), mode);

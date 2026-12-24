@@ -3952,14 +3952,14 @@ function renderConversation(card) {
         ${chip("📞 שיחת טלפון", `data-mode="voice"`, prefs.mode === "voice")}
       </div>
     </div>
-    <div class="dialogue-scenario conv-scenario">${topic.freeChat.scenario}</div>
-    <details class="conv-material"><summary>משפטים מהתרגול שכדאי להשתמש בהם</summary>
+    ${prefs.mode === "voice" ? "" : `<div class="dialogue-scenario conv-scenario">${topic.freeChat.scenario}</div>`}
+    <details class="conv-material" style="margin-top:.9rem"><summary>משפטים מהתרגול שכדאי להשתמש בהם</summary>
       <ul dir="ltr">${material.map(m => `<li>${escapeHtml(m)}</li>`).join("")}</ul>
     </details>`;
 
   if (prefs.mode === "voice") {
     card.innerHTML = `${head}
-      <div class="dialogue-cue"><strong>שיחת טלפון:</strong> מחייגים, מחכים שיענו לכם ומדברים באנגלית בזמן אמת. הדמות מדברת לאט וברור, משתמשת בחומר שבחרתם ומתקנת טעויות בעדינות. אפשר לקטוע אותה באמצע משפט. עד 10 דקות לשיחה, מומלץ עם אוזניות.</div>
+      <div class="dialogue-cue"><strong>שיחת טלפון:</strong> בוחרים עם מי לדבר, קוראים עליו בכרטיס, מחייגים, מחכים שיענו לכם ומדברים באנגלית בזמן אמת. הדמות מדברת לאט וברור, משתמשת בחומר שבחרתם ומתקנת טעויות בעדינות. אפשר לקטוע אותה באמצע משפט. עד 10 דקות לשיחה, מומלץ עם אוזניות.</div>
       <div id="voiceChat"></div>`;
     VoiceChat.mount(document.getElementById("voiceChat"), {
       stage: prefs.topic,
