@@ -1565,6 +1565,34 @@
   button.retry:focus-visible { outline: 2px solid var(--tile-blue); outline-offset: 2px; }
   button.retry[hidden] { display: none; }
   .unseen-retry { margin-top: .6rem; text-align: left; }
+
+  /* The microphone: a big blue button on the left of the answer box */
+  .chat-input-row { align-items: center; gap: .75rem; }
+  .chat-mic {
+    flex: none; width: 66px; height: 66px; padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; color: #fff; background: #2f80ed; box-shadow: 0 5px 0 #1f5fbf;
+    transition: transform .1s, box-shadow .1s, background .15s;
+  }
+  .chat-mic svg { width: 32px; height: 32px; }
+  .chat-mic:hover:not(:disabled) { background: #4590f2; }
+  .chat-mic:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #1f5fbf; }
+  .chat-mic:focus-visible { outline: 3px solid var(--highlight); outline-offset: 3px; }
+  .chat-mic.listening { background: #e5484d; box-shadow: 0 5px 0 #b8343a; animation: micPulse 1.2s ease-in-out infinite; }
+  @keyframes micPulse { 50% { outline: 9px solid #e5484d33; } }
+  .chat-input-row .translate-input { min-width: 0; min-height: 58px; }
+
+  /* 🔊 hear the question */
+  .listen-row { display: flex; flex-wrap: wrap; gap: .5rem; direction: rtl; margin: .2rem 0 .8rem; }
+  .listen-row:empty { display: none; }
+  .listen-row button {
+    font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; border-radius: 99px; padding: .4rem .8rem;
+    border: 2px solid var(--tile-blue); background: var(--card); color: var(--tile-blue);
+  }
+  .listen-row button:hover, .listen-row button.on { background: var(--tile-blue-soft); }
+  .listen-row .listen-auto { border-color: var(--rule); color: var(--ink-soft); font-weight: 500; }
+  .listen-row .listen-auto.on { border-color: var(--tile-blue); color: var(--tile-blue); font-weight: 700; }
+  body.muted .listen-row { opacity: .35; }
+  @media (prefers-reduced-motion: reduce) { .chat-mic.listening { animation: none; } }
 </style>
 
 <div class="wrap">
@@ -3048,6 +3076,8 @@ function render() {
   const cameFromDialogue = lastDialogueSection;
   lastDialogueSection = null;
   VoiceChat.stop(); // leaving the card ends any live conversation
+  if (listenQuestion && window.speechSynthesis) speechSynthesis.cancel(); // and the reading of the last question
+  listenQuestion = null;
   const atHome = view === "home" && stages.length > 1;
   if (unseenReading && (atHome || !stages[stageIndex].unseen)) stopReadAloud();
   if (podcastPlayer && (atHome || stages[stageIndex].kind !== "podcast")) podcastPlayer.destroy();
@@ -3154,6 +3184,7 @@ function render() {
   if (q.type === "word") {
     card.innerHTML = `
       <div class="order-label">📖 What does it mean in Hebrew?</div>
+      <div class="listen-row" id="listenRow"></div>
       <div class="sentence" dir="ltr">${escapeHtml(q.word)}</div>
       <div class="options">
         ${shuffle(q.options).map(o => `<button class="opt" dir="rtl" data-value="${escapeAttr(o)}">${escapeHtml(o)}</button>`).join("")}
@@ -3164,12 +3195,14 @@ function render() {
     card.querySelectorAll(".opt").forEach(btn => {
       btn.addEventListener("click", () => selectAnswer(btn, q));
     });
+    setupListenRow(q);
     return;
   }
 
   if (q.type === "pick") {
     card.innerHTML = `
       <div class="order-label">🎯 Which one says it right?</div>
+      <div class="listen-row" id="listenRow"></div>
       ${q.question ? `<div class="pick-question" dir="ltr">“${escapeHtml(q.question)}”</div>` : ""}
       <div class="translate-prompt" dir="rtl">${q.prompt}</div>
       <div class="options pick-options">
@@ -3181,6 +3214,7 @@ function render() {
     card.querySelectorAll(".opt").forEach(btn => {
       btn.addEventListener("click", () => selectAnswer(btn, q));
     });
+    setupListenRow(q);
     return;
   }
 
@@ -3190,15 +3224,17 @@ function render() {
     const inputDir = q.direction === "toHebrew" ? "rtl" : "ltr";
     card.innerHTML = `
       <div class="order-label">${label}</div>
+      <div class="listen-row" id="listenRow"></div>
       <div class="translate-prompt" dir="${promptDir}">${q.prompt}</div>
       <div class="chat-input-row">
+        <button class="chat-mic" id="translateMic" title="אפשר להגיד את התשובה במקום לכתוב" aria-label="Speak instead of typing">${MIC_ICON}</button>
         <input type="text" class="translate-input" id="translateInput" dir="${inputDir}" autocomplete="off" spellcheck="false" />
-        <button class="chat-mic" id="translateMic" title="אפשר להגיד את התשובה במקום לכתוב" aria-label="Speak instead of typing">🎤</button>
       </div>
       <div class="hint" id="hint"></div>
       <div class="footer-row">${backBtn()}<button class="next show check" id="checkBtn">✔ Check</button></div>
     `;
     renderTranslateQuestion(q);
+    setupListenRow(q);
     return;
   }
 
@@ -3247,8 +3283,8 @@ function render() {
         ${q.display ? `<button class="dialogue-hint-btn" id="dialogueHintBtn" type="button" title="רמז — תשובה עם רמז לא נספרת">💡 רמז</button>` : ""}</div>
       <div class="dialogue-hint" id="dialogueHint" dir="ltr" hidden></div>
       <div class="chat-input-row">
-        <input type="text" class="translate-input" id="translateInput" dir="ltr" autocomplete="off" spellcheck="false" placeholder="${q.theyAsk ? "Write or say your answer in English..." : "Write or say your question in English..."}" />
-        <button class="chat-mic" id="dialogueMic" title="אפשר להגיד במקום לכתוב" aria-label="Speak instead of typing">🎤</button>
+        <button class="chat-mic" id="dialogueMic" title="אפשר להגיד במקום לכתוב" aria-label="Speak instead of typing">${MIC_ICON}</button>
+        <input type="text" class="translate-input" id="translateInput" dir="ltr" autocomplete="off" spellcheck="false" placeholder="${q.theyAsk ? "Say or write your answer" : "Say or write a question"}" />
       </div>
       <div class="hint" id="hint"></div>
       <div class="footer-row">${backBtn()}<button class="next show check" id="checkBtn">✔ Check</button></div>
@@ -3261,6 +3297,7 @@ function render() {
 
   card.innerHTML = `
     <div class="order-label">🤔 Which word completes the sentence?</div>
+    <div class="listen-row" id="listenRow"></div>
     <div class="sentence">${q.sentence.replace("___", '<span class="blank">____</span>')}</div>
     <div class="options">
       ${opts.map(o => `<button class="opt" data-value="${o}">${o}</button>`).join("")}
@@ -3272,7 +3309,50 @@ function render() {
   card.querySelectorAll(".opt").forEach(btn => {
     btn.addEventListener("click", () => selectAnswer(btn, q));
   });
+  setupListenRow(q);
 }
+
+// --- 🔊 Hear the question ---------------------------------------------------
+// A button on every question whose text can be read without giving the answer
+// away (so not on Word Order), and a switch that reads each new question aloud.
+const MIC_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="currentColor"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3.500M8.500 21.500h7"/></svg>`;
+const AUTO_LISTEN_KEY = "autoListen";
+let listenQuestion = null;
+function autoListenOn() { try { return localStorage.getItem(AUTO_LISTEN_KEY) === "on"; } catch (e) { return false; } }
+function questionSpeech(q) {
+  const text = q.type === "word" ? q.word : q.type === "pick" ? q.question || q.prompt : q.type === "translate" ? q.prompt : q.sentence;
+  if (!text) return null;
+  const el = document.createElement("div");
+  el.innerHTML = text.replace(/<em>\([^<]*\)<\/em>/g, ""); // stage directions in Hebrew
+  const plain = el.textContent.replace(/_{2,}/g, "blank").replace(/\s+/g, " ").trim();
+  return { text: plain, lang: /[\u05d0-\u05ea]/.test(plain) ? "he" : "en" };
+}
+function sayQuestion() {
+  const said = listenQuestion && questionSpeech(listenQuestion);
+  if (said) speak(said.text, 0.9, said.lang);
+}
+function drawListenRow() {
+  const row = document.getElementById("listenRow");
+  if (!row || !listenQuestion || !window.speechSynthesis) return;
+  const said = questionSpeech(listenQuestion);
+  // Hebrew is read only where the device has a Hebrew voice.
+  if (!said || (said.lang === "he" && !findVoice("he"))) { row.innerHTML = ""; return; }
+  const on = autoListenOn();
+  row.innerHTML = `<button type="button" class="listen-now">🔊 השמעת השאלה</button>
+    <button type="button" class="listen-auto${on ? " on" : ""}" title="להקריא כל שאלה חדשה לבד" aria-pressed="${on}">אוטומטי: ${on ? "פועל" : "כבוי"}</button>`;
+  row.querySelector(".listen-now").onclick = sayQuestion;
+  row.querySelector(".listen-auto").onclick = () => {
+    try { localStorage.setItem(AUTO_LISTEN_KEY, on ? "off" : "on"); } catch (e) {}
+    if (on) speechSynthesis.cancel(); else sayQuestion();
+    drawListenRow();
+  };
+}
+function setupListenRow(q) {
+  listenQuestion = q;
+  drawListenRow();
+  if (autoListenOn() && document.querySelector("#listenRow .listen-now")) sayQuestion();
+}
+if (window.speechSynthesis) speechSynthesis.addEventListener("voiceschanged", drawListenRow);
 
 function getSections(stage) {
   if (stage.unseen) return [{ label: stage.title, start: 0, len: 1 }];
@@ -3732,7 +3812,12 @@ function escapeAttr(s) {
 // can be left paused, and an utterance that gets garbage-collected stops early.
 let speakUtter = null;
 let speakTimer = 0;
-function speak(text, rate) {
+function findVoice(lang) {
+  const voices = speechSynthesis.getVoices();
+  return lang === "he" ? voices.find(v => /^(he|iw)/i.test(v.lang))
+    : voices.find(v => v.lang === "en-US") || voices.find(v => /^en/i.test(v.lang));
+}
+function speak(text, rate, lang = "en") {
   try {
     const synth = window.speechSynthesis;
     if (!synth || settings.muted) return;
@@ -3740,8 +3825,8 @@ function speak(text, rate) {
     const busy = synth.speaking || synth.pending;
     synth.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "en-US";
-    const voice = synth.getVoices().find(v => v.lang === "en-US") || synth.getVoices().find(v => /^en/i.test(v.lang));
+    utter.lang = lang === "he" ? "he-IL" : "en-US";
+    const voice = findVoice(lang);
     if (voice) utter.voice = voice;
     if (rate) utter.rate = rate;
     speakUtter = utter;
@@ -4002,8 +4087,8 @@ function renderConversation(card) {
       <div class="dialogue-cue"><strong>כותבים או מדברים:</strong> הקלידו באנגלית, או לחצו על 🎤 ותגידו את המשפט — ואז Send. הדמות תענה לפי מה שאמרתם, ותקבלו משוב על הדקדוק בכל הודעה.</div>
       <div class="dialogue-log" id="chatLog"></div>
       <div class="chat-input-row">
-        <input type="text" class="translate-input" id="chatInput" dir="ltr" autocomplete="off" spellcheck="false" maxlength="300" placeholder="Type, or tap 🎤 and speak..." />
-        <button class="chat-mic" id="chatMic" title="Speak instead of typing" aria-label="Speak instead of typing">🎤</button>
+        <button class="chat-mic" id="chatMic" title="Speak instead of typing" aria-label="Speak instead of typing">${MIC_ICON}</button>
+        <input type="text" class="translate-input" id="chatInput" dir="ltr" autocomplete="off" spellcheck="false" maxlength="300" placeholder="Say or write..." />
         <button class="chat-send" id="chatSend">Send</button>
       </div>
       <div class="hint" id="hint"></div>
