@@ -188,6 +188,8 @@ registerProcessor("pcm-capture", PcmCapture);`;
       <p class="vc-status" data-vc="status" role="status">טוען…</p>
       <p class="vc-label">מבטא</p>
       <div class="vc-chips" data-vc="accents"></div>
+      <p class="vc-label">קול</p>
+      <div class="vc-chips" data-vc="genders"></div>
       <p class="vc-label">מיקרופון</p>
       <select class="vc-mic" data-vc="mic"><option value="">ברירת המחדל של המחשב</option></select>
       <div data-vc="logHome"><div class="vc-log" data-vc="log" dir="ltr"></div></div>
@@ -195,7 +197,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
     const q = name => container.querySelector(`[data-vc="${name}"]`);
     ui = {
       container, opts,
-      accents: q("accents"), mic: q("mic"), log: q("log"), logHome: q("logHome"), rec: q("rec"),
+      accents: q("accents"), genders: q("genders"), mic: q("mic"), log: q("log"), logHome: q("logHome"), rec: q("rec"),
       toggle: q("toggle"), status: q("status"),
     };
     const mine = ui;
@@ -207,6 +209,14 @@ registerProcessor("pcm-capture", PcmCapture);`;
       savePrefs();
       renderAccents();
       playSample(btn.dataset.accent);
+    };
+    ui.genders.onclick = e => {
+      const btn = e.target.closest("[data-gender]");
+      if (!btn || s) return;
+      prefs.gender = btn.dataset.gender;
+      savePrefs();
+      renderAccents();
+      playSample(prefs.accent);
     };
     ui.mic.onchange = () => {
       prefs.micId = ui.mic.value;
@@ -234,7 +244,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
     const label = ui.topics.accents.find(a => a.id === id).label;
     setStatus(`טוען דוגמה של מבטא ${label}…`);
     try {
-      const res = await fetch("api/accent-sample?accent=" + encodeURIComponent(id));
+      const res = await fetch("api/accent-sample?accent=" + encodeURIComponent(id) + "&gender=" + gender());
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `שגיאה ${res.status}`);
       const url = URL.createObjectURL(await res.blob());
       if (preview !== mine || s) { URL.revokeObjectURL(url); return; }
@@ -259,10 +269,16 @@ registerProcessor("pcm-capture", PcmCapture);`;
     preview = null;
   }
 
+  // The voice the learner picked, or the one that fits the person being called.
+  const gender = () => prefs.gender || ui.contact.gender;
+
   function renderAccents() {
     if (!ui || !ui.topics) return;
     ui.accents.innerHTML = ui.topics.accents.map(a =>
       `<button class="vc-chip${a.id === prefs.accent ? " active" : ""}" data-accent="${a.id}"${s ? " disabled" : ""}>${a.label}</button>`
+    ).join("");
+    ui.genders.innerHTML = [["male", "גבר"], ["female", "אישה"]].map(([id, label]) =>
+      `<button class="vc-chip${id === gender() ? " active" : ""}" data-gender="${id}"${s ? " disabled" : ""}>${label}</button>`
     ).join("");
   }
 
@@ -752,7 +768,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
         res = await fetch("api/live-token", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ stage: ui.opts.stage, accent: prefs.accent, material: ui.opts.material || [] }),
+          body: JSON.stringify({ stage: ui.opts.stage, accent: prefs.accent, gender: gender(), material: ui.opts.material || [] }),
         });
       } catch (e) {
         throw new Error("שיחה קולית עובדת רק דרך השרת המקומי (open.vbs)");
