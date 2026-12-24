@@ -57,7 +57,13 @@ const callVoice = accent => accent.callVoice || accent.voice;
 const helloText = c => `Hi, I'm ${c.name}, from ${c.cityEn}. Give me a call, and let's talk!`;
 function liveSetup(stage, accent, material = []) {
   const voice = callVoice(accent), me = accent.contact;
-  const prompt = `${LIVE_BASE_PROMPT}
+  // The accent comes first as well: lower down only, the model sometimes spoke
+  // plain American for a whole call (it varies from call to call).
+  const prompt = `YOUR VOICE AND ACCENT (the most important rule, in every sentence of the call):
+- ${accent.instruction}
+- You grew up in ${me.cityEn}${accent.id === "israeli" ? " and your first language is Hebrew" : ""}. ${accent.id === "american" ? "Keep this accent for the whole call." : "You never sound American."}
+
+${LIVE_BASE_PROMPT}
 
 Accent:
 - ${accent.instruction}
