@@ -172,114 +172,71 @@
     cursor: pointer;
   }
   .home-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .path-summary {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    direction: rtl;
-    font-size: .85rem;
-    color: var(--ink-soft);
-    margin: .6rem 0 .4rem;
+  /* The path is an illustrated map: a road through one landscape per stage. */
+  .map { position: relative; border-radius: 28px; overflow: hidden; margin-top: 1rem; box-shadow: 0 6px 0 var(--rule); isolation: isolate; }
+  .map-land, .map-road { position: absolute; left: 0; top: 0; display: block; }
+  .map-night { display: none; }
+  :root[data-theme="dark"] .map-night { display: block; }
+  :root[data-theme="dark"] .map-sun { display: none; }
+  :root[data-theme="dark"] .map-road { filter: brightness(.8) hue-rotate(-8deg); }
+  .map-cloud { animation: mapDrift 14s ease-in-out infinite alternate; }
+  @keyframes mapDrift { to { transform: translateX(26px); } }
+  .map-hero { position: absolute; inset: 0 0 auto; padding: 1.2rem 1.3rem; direction: rtl; color: #1d2b4f; }
+  :root[data-theme="dark"] .map-hero { color: #fff; }
+  .map-hero h2 { margin: 0; font-size: 1.45rem; font-weight: 800; line-height: 1.2; }
+  .map-hero p { margin: .2rem 0 .8rem; font-size: .92rem; font-weight: 500; }
+  .map-go {
+    font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; border: 0; border-radius: 16px;
+    padding: .65rem 1.2rem; color: #fff; background: #5b4fe0; box-shadow: 0 5px 0 #4035b8; transition: transform .1s, box-shadow .1s;
   }
-  .path-summary strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-  .path { position: relative; margin: 1.5rem auto 1rem; }
-  .path svg { position: absolute; left: 50%; top: 0; overflow: visible; pointer-events: none; }
-  .path-line { fill: none; stroke: var(--rule); stroke-width: 10; stroke-linecap: round; }
-  .path-line.done { stroke: var(--correct); }
-  .path-node {
-    position: absolute;
-    width: 190px;
-    margin-left: -95px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
+  .map-go:hover { filter: brightness(1.07); }
+  .map-go:active { transform: translateY(4px); box-shadow: 0 1px 0 #4035b8; }
+  .map-go:focus-visible, .path-circle:focus-visible { outline: 4px solid var(--highlight); outline-offset: 4px; }
+  .path-node { position: absolute; width: 104px; height: 104px; margin: -52px 0 0 -52px; }
   .path-circle {
-    position: relative;
-    width: 112px;
-    height: 112px;
-    border-radius: 50%;
-    border: none;
-    background: var(--card);
-    box-shadow: 0 0 0 5px var(--rule), 0 6px 0 5px var(--rule);
-    color: var(--ink-soft);
-    font: 700 .95rem/1.15 var(--font-display);
-    padding: .5rem;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    transition: transform .12s;
+    position: relative; width: 100%; height: 100%; border-radius: 50%; cursor: pointer; padding: 0;
+    display: grid; place-items: center; color: #fff; border: 6px solid #fff;
+    background: radial-gradient(circle at 35% 25%, #ffffff59, #fff0 55%), var(--c);
+    box-shadow: 0 8px 0 var(--cd), 0 14px 18px #0000002e;
+    transition: transform .12s, box-shadow .12s;
   }
-  .path-circle:hover { transform: translateY(-2px); }
-  .path-circle:active { transform: translateY(3px); }
-  .path-circle:focus-visible { outline: 3px solid var(--highlight); outline-offset: 8px; }
-  .path-circle .ring { position: absolute; inset: -9px; width: calc(100% + 18px); height: calc(100% + 18px); transform: rotate(-90deg); }
-  .path-circle .ring circle { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
-  .path-node.started .path-circle { color: var(--accent); }
-  .path-node.current .path-circle {
-    background: var(--accent);
-    color: var(--card);
-    box-shadow: 0 0 0 5px var(--accent-soft), 0 6px 0 5px var(--accent-soft);
-    animation: pathPulse 1.8s ease-in-out infinite;
+  .path-circle:hover { transform: translateY(-3px); box-shadow: 0 11px 0 var(--cd), 0 18px 20px #0000002e; }
+  .path-circle:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--cd), 0 4px 8px #0000002e; }
+  .path-circle svg { width: 50px; height: 50px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .path-num {
+    position: absolute; right: -8px; top: -8px; min-width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center; background: #fff; color: var(--cd); font: 800 1rem/1 var(--font-display);
+    box-shadow: 0 2px 5px #0003;
   }
-  .path-node.current .path-circle .ring circle { stroke: var(--highlight); }
-  .path-node.done .path-circle {
-    background: var(--correct);
-    color: var(--card);
-    box-shadow: 0 0 0 5px var(--correct-bg), 0 6px 0 5px var(--correct-bg);
+  .path-node.done .path-circle { border-color: #ffc83d; }
+  .path-node.done .path-num { background: var(--correct-dark); color: #fff; }
+  .path-node.current::before {
+    content: ""; position: absolute; inset: -6px; border-radius: 50%; background: #fff; animation: pathHalo 1.9s ease-out infinite;
   }
-  .path-face { display: flex; flex-direction: column; align-items: center; gap: .25rem; }
-  .path-icon { font-size: 1.15rem; line-height: 1; font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
-  .path-num { font-size: .68rem; font-weight: 700; letter-spacing: .06em; opacity: .7; font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
-  @keyframes pathPulse { 50% { transform: scale(1.06); } }
-  .path-label {
-    white-space: nowrap;
-    margin-top: .95rem;
-    font-size: .82rem;
-    font-weight: 700;
-    line-height: 1.25;
-    background: var(--paper);
-    padding: 0 .3rem;
-    border-radius: 4px;
-  }
-  .path-meta { font-size: .72rem; color: var(--ink-soft); background: var(--paper); padding: 0 .3rem; font-variant-numeric: tabular-nums; }
-  .path-node.done .path-meta { color: var(--correct); }
+  @keyframes pathHalo { from { opacity: .75; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
   .path-start {
-    position: absolute;
-    bottom: calc(100% - 4px);
-    white-space: nowrap;
-    background: var(--card);
-    color: var(--accent);
-    border: 2px solid var(--accent);
-    border-radius: 10px;
-    padding: .2rem .6rem;
-    font-size: .75rem;
-    font-weight: 700;
-    direction: rtl;
+    position: absolute; left: 50%; bottom: calc(100% + 12px); z-index: 2; white-space: nowrap; direction: rtl; pointer-events: none;
+    background: #ffc83d; color: #3a2600; border-radius: 12px; padding: .3rem .75rem; font-size: .88rem; font-weight: 800;
+    box-shadow: 0 4px 0 #d99a12; transform: translateX(-50%); animation: pathHop 1.4s ease-in-out infinite;
   }
-  .path-start::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 100%;
-    margin-left: -6px;
-    border: 6px solid transparent;
-    border-top-color: var(--accent);
+  .path-start::after { content: ""; position: absolute; left: 50%; top: calc(100% + 3px); margin-left: -8px; border: 8px solid transparent; border-top-color: #d99a12; border-bottom: 0; }
+  @keyframes pathHop { 50% { transform: translate(-50%, -6px); } }
+  .path-sign {
+    position: absolute; transform: translateY(-50%); cursor: pointer; text-align: right; direction: rtl;
+    background: var(--card); color: var(--ink); border-radius: 18px; padding: .7rem .9rem .75rem; box-shadow: 0 5px 0 #0000001f;
   }
+  .path-sign b { display: block; font-size: 1.02rem; font-weight: 800; line-height: 1.25; }
+  .path-sign .en { display: block; direction: ltr; text-align: right; font-size: .84rem; font-weight: 500; color: var(--ink-soft); line-height: 1.35; margin-top: .1rem; }
+  .path-meta { display: flex; align-items: center; gap: .5rem; margin-top: .45rem; font-size: .8rem; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .path-meta i { flex: 1; height: 8px; border-radius: 9px; background: var(--rule); overflow: hidden; }
+  .path-meta i span { display: block; height: 100%; border-radius: 9px; background: var(--c); }
+  .path-node.done + .path-sign .path-meta { color: var(--correct); }
   .path-divider {
-    position: absolute;
-    left: 0;
-    right: 0;
-    text-align: center;
-    font-size: .72rem;
-    letter-spacing: .08em;
-    color: var(--ink-soft);
-    direction: rtl;
+    position: absolute; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; direction: rtl; text-align: center;
+    background: #2a2540; color: #fff; border: 4px solid #fff; border-radius: 16px; padding: .5rem 1.2rem; font-weight: 800; font-size: 1.02rem;
   }
-  .path-divider span { background: var(--paper); padding: 0 .6rem; }
   @media (prefers-reduced-motion: reduce) {
-    .path-node.current .path-circle { animation: none; }
+    .map-cloud, .path-start, .path-node.current::before { animation: none; }
   }
 
   .progress-row {
@@ -2536,10 +2493,40 @@ function shuffle(arr) {
 // stage's practice. The open stage lives in the URL (#stage-N), so reload and
 // the browser's Back button work.
 let view = "home";
-const PATH_OFFSETS = [0, -55, -80, -55, 0, 55, 80, 55];
-const PATH_ROW = 185;
-const PATH_R = 56;
-const EXTRA_ICONS = { unseen: "📖", podcast: "🎧", conversation: "💬" };
+const PATH_ROW = 196; // height of one landscape
+const MAP_HERO = 205; // the sky above the first stage
+// One landscape per stage: ground colour, badge colour + its dark edge, icon, scenery.
+const PATH_WORLDS = [
+  { land: "#a8dc7c", c: "#f2583e", cd: "#b83823", icon: `<path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.200-1.500 2.300M12 18.500v.01"/>`, scene: ["tree", "flowers"] },
+  { land: "#5fbf86", c: "#7a4fe0", cd: "#5531ad", icon: `<path d="M4 5h11v8H9l-3 3v-3H4zM18 9h2v8h-2v3l-3-3h-4"/>`, scene: ["pines", "pines"] },
+  { land: "#7ccdf0", c: "#e8437f", cd: "#ad2558", icon: `<circle cx="9" cy="8" r="3.200"/><path d="M3 19c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M15.500 5.200a3.200 3.200 0 0 1 0 5.600M17.500 14c2.200.7 3.500 2.500 3.500 5"/>`, scene: ["boat", "waves"] },
+  { land: "#f3b25f", c: "#1583a8", cd: "#0d5c78", icon: `<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 7.500V12l3 2"/>`, scene: ["autumn", "castle"] },
+  { land: "#dcecf7", c: "#3a6fe0", cd: "#234ea8", icon: `<circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/>`, scene: ["peaks", "snowpines"] },
+  { land: "#f6d98c", c: "#13976b", cd: "#0b6b4b", icon: `<path d="M4 4.500h16v11h-9L7 19.500v-4H4zM8.500 10l2.500 2.500 4.500-5"/>`, scene: ["cactus", "dunes"] },
+  { land: "#b9a5ee", c: "#d9661f", cd: "#a34710", icon: `<path d="M12 6.500C10 5 7 4.500 3.500 4.500v13c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2v-13c-3.500 0-6.500.5-8.500 2zM12 6.500v13"/>`, scene: ["books", "tree"] },
+  { land: "#f5a3b5", c: "#5b4fe0", cd: "#4035b8", icon: `<path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14.500h3.500v6H5.500A1.500 1.500 0 0 1 4 19zM20 14.500h-3.500v6h2a1.500 1.500 0 0 0 1.500-1.500z"/>`, scene: ["notes", "palm"] },
+  { land: "#7f9be8", c: "#1f9d55", cd: "#137040", icon: `<path d="M6.600 10.800a15.200 15.200 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.25 11.400 11.400 0 0 0 3.600.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.2 2.450.57 3.570a1 1 0 0 1-.25 1z"/>`, scene: ["city", "city"] }
+];
+// Scenery, drawn around (0,0) = the middle of its foot, about 80 wide and 60 high.
+const pine = (x, s, c, snow) => `<g transform="translate(${x} 0) scale(${s})"><path fill="#7a5230" d="M-3 0h6v-10h-6z"/><path fill="${c}" d="M0-60L16-32H9L20-8H-20L-9-32H-16z"/>${snow ? `<path fill="#fff" d="M0-60L9-44Q4-47 0-43Q-4-47-9-44z"/>` : ""}</g>`;
+const leafy = (x, s, c, c2) => `<g transform="translate(${x} 0) scale(${s})"><path fill="#8a5a33" d="M-4 0h8v-24h-8z"/><circle cy="-38" r="20" fill="${c}"/><circle cx="-6" cy="-44" r="9" fill="${c2}"/></g>`;
+const SCENERY = {
+  tree: leafy(-20, 1, "#3f9d4e", "#65bd68") + leafy(18, .7, "#4fae57", "#7bcb74"),
+  flowers: [[-30, "#fff"], [-12, "#ffd23f"], [8, "#ff7eb0"], [27, "#fff"]].map(([x, c], i) => `<g transform="translate(${x} ${i % 2 ? -4 : -14})"><path stroke="#3f8f46" stroke-width="2.500" d="M0 0v14"/><g fill="${c}"><circle cx="-4" r="4"/><circle cx="4" r="4"/><circle cy="-4" r="4"/><circle cy="4" r="4"/></g><circle r="2.800" fill="#f0932b"/></g>`).join(""),
+  pines: pine(-26, .8, "#237a50") + pine(24, .7, "#2b8a5b") + pine(0, 1, "#1b6643"),
+  boat: `<path fill="#fff" d="M2-56V-16H30z"/><path fill="#ffd9d0" d="M-3-46V-16H-24z"/><path fill="#c0452f" d="M-32-12H34L24 2H-22z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M-40 8q8-6 16 0t16 0 16 0 16 0"/>`,
+  waves: `<g fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".8"><path d="M-36-22q8-7 16 0t16 0 16 0"/><path d="M-14-4q8-7 16 0t16 0 16 0"/></g>`,
+  autumn: leafy(-20, 1, "#d9572b", "#f08a3c") + leafy(18, .75, "#c23f2a", "#e2693a"),
+  castle: `<path fill="#b9785a" d="M-30 0V-44h8v6h6v-6h8v14H8v-14h8v6h6v-6h8V0z"/><path fill="#6b3f2e" d="M-7 0v-12a7 7 0 0 1 14 0V0z"/><path fill="#c0392b" d="M-19-44v-18l14 6-14 5z"/>`,
+  peaks: `<path fill="#8aa6c6" d="M-46 0L-14-58 8-18 18-34 44 0z"/><path fill="#fff" d="M-14-58L-26-36l7 5 6-6 7 6 5-5z"/><path fill="#fff" d="M18-34L10-22l7 3 8-4z"/>`,
+  snowpines: pine(-20, .9, "#3d7f86", 1) + pine(16, .75, "#4a9097", 1),
+  cactus: `<g fill="none" stroke="#3f9a5a" stroke-linecap="round"><path stroke-width="13" d="M0-4v-44"/><path stroke-width="8" d="M-20-34v8q0 8 12 8M20-42v8q0 8-12 8"/></g><circle cy="-56" r="5" fill="#ff6f91"/>`,
+  dunes: `<path fill="#ecc165" d="M-48 0Q-20-34 6-10 26-28 48 0z"/><path fill="#e0ae4c" d="M6-10Q26-28 48 0H-4Q8 0 6-10z"/>`,
+  books: `<path fill="#e4572e" d="M-32-14h60v14h-60z"/><path fill="#2e86ab" d="M-24-28h54v14h-54z"/><path fill="#f6c445" d="M-30-42h48v14h-48z"/><path fill="#fff" d="M-24-10h8v6h-8zM-16-24h8v6h-8zM-22-38h8v6h-8z"/>`,
+  notes: `<g fill="#fff"><ellipse cx="-22" cy="-8" rx="8" ry="6"/><ellipse cx="4" cy="-14" rx="8" ry="6"/><path d="M-18-8v-36l30-7v37h-4v-27l-22 5v28z"/><ellipse cx="30" cy="-30" rx="6" ry="4.500"/><path d="M33-30v-24l8 6-1 5-4-3v16z"/></g>`,
+  palm: `<path fill="none" stroke="#8a5a33" stroke-width="7" stroke-linecap="round" d="M4 0Q-4-22 4-44"/><g fill="#2f9e63"><path d="M4-46Q-14-64-32-46-14-52 4-46zM4-46Q22-66 40-46 22-54 4-46zM4-46Q-16-46-22-26-10-40 4-46zM4-46Q24-44 30-26 18-40 4-46z"/></g>`,
+  city: `<path fill="#4e63b8" d="M-38 0v-34h18V0z"/><path fill="#3b4c98" d="M-20 0v-56H2V0z"/><path fill="#5a71cc" d="M2 0v-42h18V0z"/><path fill="#43569f" d="M20 0v-28h18V0z"/><g fill="#ffe08a"><path d="M-34-28h4v5h-4zM-27-20h4v5h-4zM-15-49h4v5h-4zM-7-49h4v5h-4zM-15-36h4v5h-4zM-7-24h4v5h-4zM7-35h4v5H7zM13-24h4v5h-4zM25-21h4v5h-4zM31-12h4v5h-4z"/></g>`
+};
 // Each stage on the path: English examples inside the circle, the general Hebrew name under it.
 const PATH_NAMES = {
   "Question Words Drill": ["What / Where / Why", "מילות שאלה"],
@@ -2575,62 +2562,107 @@ function renderHome() {
   const order = stages.map((s, i) => [s, i]);
   const drills = order.filter(([s]) => !s.unseen);
   const extras = order.filter(([s]) => s.unseen);
-  const nodes = [...drills, ...extras].map(([s, i]) => ({ s, i, ...stageStats(i) }));
+  const nodes = [...drills, ...extras].map(([s, i], k) => ({ s, i, world: PATH_WORLDS[k % PATH_WORLDS.length], ...stageStats(i) }));
   const drillsDone = nodes.filter(n => !n.s.unseen && n.done).length;
-  document.getElementById("levelTag").textContent = `${drillsDone} / ${drills.length} DONE`;
+  document.getElementById("levelTag").textContent = `⭐ ${score}`;
   const next = nodes.find(n => !n.s.unseen && !n.done);
+  const names = n => PATH_NAMES[n.s.title] || [n.s.title, n.s.title];
 
-  let y = 40;
-  let divider = "";
+  // The stages take turns on the two sides of the road; the sign stands opposite.
+  const width = home.clientWidth || 368;
+  const gateGap = 64;
+  let gate = 0;
   nodes.forEach((n, k) => {
-    if (k > 0) y += PATH_ROW;
-    if (k === drills.length && k > 0) {
-      y += 40;
-      divider = `<div class="path-divider" style="top:${y - 8}px"><span>תרגול נוסף — טקסטים, פודקאסטים ושיחה</span></div>`;
-      y += 50;
-    }
-    n.x = PATH_OFFSETS[k % PATH_OFFSETS.length];
-    n.y = y + PATH_R;
+    const extraGap = k >= drills.length && k > 0 ? gateGap : 0;
+    n.left = k % 2 === 0;
+    n.x = Math.round(width * (width < 480 ? .2 : .25));
+    if (!n.left) n.x = width - n.x;
+    n.y = MAP_HERO + PATH_ROW * (k + .5) + extraGap;
+    n.top = n.y - PATH_ROW / 2 - (k === drills.length && k > 0 ? gateGap : 0);
+    if (k === drills.length && k > 0) gate = n.top + gateGap / 2;
   });
-  const height = y + PATH_ROW;
+  const height = nodes[nodes.length - 1].y + PATH_ROW / 2 + 10;
 
-  const lines = nodes.slice(1).map((n, k) => {
-    const p = nodes[k];
-    const midY = (p.y + n.y) / 2;
-    return `<path class="path-line${p.done ? " done" : ""}" d="M${p.x} ${p.y} C${p.x} ${midY} ${n.x} ${midY} ${n.x} ${n.y}"/>`;
+  // Every ground starts with a soft hill line and is covered by the next one.
+  const hill = (y, k) => {
+    const a = k % 2 ? 16 : -16;
+    return `M0 ${y} C${width * .3} ${y - a} ${width * .6} ${y + a} ${width} ${y - a / 2}`;
+  };
+  const sun = `<circle cx="42" cy="${MAP_HERO - 42}" r="24" fill="#ffd34d"/><circle cx="42" cy="${MAP_HERO - 42}" r="36" fill="#ffd34d" opacity=".28"/>`;
+  const cloud = (x, y, s) => `<g class="map-cloud"><g fill="#fff" opacity=".9" transform="translate(${x} ${y}) scale(${s})"><circle r="13"/><circle cx="17" cy="-6" r="17"/><circle cx="36" r="13"/><rect x="-2" width="40" height="13" y="0" rx="6"/></g></g>`;
+  const roomy = width >= 480, size = roomy ? 1 : .56;
+  const edge = roomy ? width * .11 : 46;
+  const land = nodes.map((n, k) => {
+    const [a, b] = n.world.scene;
+    const outer = n.left ? edge : width - edge;
+    return `<path d="${hill(n.top, k)} V${height} H0 Z" fill="${n.world.land}"/>
+      <path d="${hill(n.top + 7, k)}" fill="none" stroke="#fff" stroke-width="5" opacity=".22"/>
+      <g transform="translate(${outer} ${n.y - (roomy ? 24 : 57)}) scale(${size})">${k ? SCENERY[a] : ""}</g>
+      <g transform="translate(${outer} ${n.y + (roomy ? 80 : 95)}) scale(${size})">${SCENERY[b]}</g>
+      <g transform="translate(${width - edge} ${n.y - (roomy ? 24 : 50)}) scale(${size})">${k === 0 ? SCENERY[a] : ""}</g>`;
   }).join("");
 
-  const circ = 2 * Math.PI * 45;
+  const legs = nodes.slice(1).map((n, k) => {
+    const p = nodes[k], mid = (p.y + n.y) / 2;
+    return { done: p.done && !n.s.unseen, d: `M${p.x} ${p.y} C${p.x} ${mid} ${n.x} ${mid} ${n.x} ${n.y}` };
+  });
+  const stroke = (list, color, w, more = "") => list.map(l => `<path d="${l.d}" stroke="${color}" stroke-width="${w}" ${more}/>`).join("");
+  const road = stroke(legs, "#00000024", 38, `transform="translate(0 4)"`) + stroke(legs, "#fffaf0", 34)
+    + stroke(legs.filter(l => l.done), "#ffc83d", 24)
+    + stroke(legs.filter(l => !l.done), "#c9bfa8", 4, `stroke-dasharray="2 13"`)
+    + stroke(legs.filter(l => l.done), "#fff", 4, `stroke-dasharray="2 13"`);
+
   const nodeHtml = nodes.map((n, k) => {
     const extra = n.s.unseen;
-    const pct = n.total ? n.answered / n.total : 0;
-    const state = n.done ? "done" : n === next ? "current" : n.answered > 0 ? "started" : "";
-    const [en, he] = PATH_NAMES[n.s.title] || [n.s.title, ""];
-    const top = extra ? EXTRA_ICONS[n.s.kind] || "★" : n.done ? "✓" : String(k + 1);
-    const face = `<span class="path-face"><span class="${extra || n.done ? "path-icon" : "path-num"}">${top}</span><span>${escapeHtml(en)}</span></span>`;
-    const ring = !n.done && pct > 0
-      ? `<svg class="ring" viewBox="0 0 94 94" aria-hidden="true"><circle cx="47" cy="47" r="45" stroke-dasharray="${(circ * pct).toFixed(1)} ${circ.toFixed(1)}"/></svg>` : "";
-    const meta = extra
-      ? n.s.kind === "conversation" ? "כתיבה או דיבור" : (n.total ? `${n.answered} / ${n.total} שאלות` : "נושא לבחירתכם")
-      : n.done ? "✓ הושלם" : `${n.answered} / ${n.total}`;
-    const bubble = n === next ? `<span class="path-start">${n.answered ? "המשיכו מכאן" : "התחילו כאן"}</span>` : "";
-    return `<div class="path-node ${state}${extra ? " extra" : ""}" style="left:calc(50% + ${n.x}px);top:${n.y - PATH_R}px">
-      ${bubble}
-      <button class="path-circle" data-stage="${n.i}" aria-label="${escapeAttr(n.s.title)}">${ring}${face}</button>
-      <div class="path-label" dir="rtl">${escapeHtml(he || n.s.title)}</div>
-      <div class="path-meta">${meta}</div>
+    const [en, he] = names(n);
+    const pct = n.total ? Math.round(100 * n.answered / n.total) : 0;
+    const bar = `<i><span style="width:${pct}%"></span></i><span dir="ltr">${n.answered} / ${n.total}</span>`;
+    const meta = n.done ? "✓ הושלם"
+      : n.s.kind === "conversation" ? "כתיבה או שיחת טלפון"
+      : extra && !n.total ? "על נושא שתבחרו" : bar;
+    const colors = `--c:${n.world.c};--cd:${n.world.cd}`;
+    const near = 52 + 16; // half a badge + a gap
+    const room = (n.left ? width - n.x : n.x) - near - 12;
+    const side = `${n.left ? "left" : "right"}:${(n.left ? n.x : width - n.x) + near}px;width:${Math.min(room, 250)}px`;
+    const badge = n.done ? "✓" : extra ? "" : k + 1;
+    return `<div class="path-node${n.done ? " done" : n === next ? " current" : ""}" style="left:${n.x}px;top:${n.y}px;${colors}">
+      ${n === next ? `<span class="path-start">${n.answered ? "אתם כאן" : "מתחילים כאן"}</span>` : ""}
+      <button class="path-circle" data-stage="${n.i}" aria-label="${escapeAttr(`${he} — ${en}${n.done ? ", הושלם" : ""}`)}"><svg viewBox="0 0 24 24" aria-hidden="true">${n.world.icon}</svg>${badge ? `<span class="path-num">${badge}</span>` : ""}</button>
+    </div>
+    <div class="path-sign" data-stage="${n.i}" style="${side};top:${n.y}px;${colors}">
+      <b>${escapeHtml(he)}</b><span class="en">${escapeHtml(en)}</span><div class="path-meta">${meta}</div>
     </div>`;
   }).join("");
 
+  const title = !next ? "סיימתם את כל המסלול!" : drillsDone || next.answered ? "ממשיכים במסע" : "יוצאים לדרך";
+  const about = !next ? "אפשר לחזור לכל תחנה, או להמשיך לתרגול הנוסף." : `${drillsDone} מתוך ${drills.length} תחנות הושלמו`;
   home.innerHTML = `
-    <div class="path-summary"><span>בחרו שלב במסלול כדי לתרגל אותו</span><span>Score: <strong>${score}</strong></span></div>
-    <div class="path" style="height:${height}px">
-      <svg width="1" height="${height}" aria-hidden="true">${lines}</svg>
-      ${divider}
+    <div class="map" style="height:${height}px">
+      <svg class="map-land" width="${width}" height="${height}" aria-hidden="true">
+        <defs><linearGradient id="mapSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#fdf0c8"/></linearGradient></defs>
+        <rect width="${width}" height="${MAP_HERO + 30}" fill="url(#mapSky)"/><g class="map-sun">${sun}</g>${cloud(width * .2, 58, .8)}${cloud(width * .08, 112, .55)}
+        <path d="M0 ${MAP_HERO + 20} L${width * .3} ${MAP_HERO - 34} L${width * .48} ${MAP_HERO} L${width * .7} ${MAP_HERO - 48} L${width} ${MAP_HERO + 6} V${MAP_HERO + 30} H0 Z" fill="#9fc6c9" opacity=".7"/>
+        ${land}
+        <g class="map-night"><rect width="${width}" height="${height}" fill="#12154a" opacity=".64"/>
+          <path d="M58 ${MAP_HERO - 62} a26 26 0 1 0 14 38 a21 21 0 0 1 -14 -38z" fill="#ffe9a8"/>
+          <g fill="#fff">${[[.06, 30, 1.6], [.17, 64, 1.1], [.3, 26, 1.8], [.38, 92, 1.2], [.27, 128, 1.5], [.47, 48, 1.2], [.07, 96, 1.2], [.55, 150, 1.6], [.8, 158, 1.2], [.93, 142, 1.7]].map(([x, y, r]) => `<circle cx="${width * x}" cy="${y}" r="${r}"/>`).join("")}</g></g>
+      </svg>
+      <svg class="map-road" width="${width}" height="${height}" fill="none" stroke-linecap="round" aria-hidden="true">${road}</svg>
+      <div class="map-hero"><h2>${title}</h2><p>${about}</p>
+        ${next ? `<button class="map-go" data-stage="${next.i}">${next.answered ? "המשיכו" : "התחילו"}: ${escapeHtml(names(next)[1])}</button>` : ""}
+      </div>
+      ${gate ? `<div class="path-divider" style="top:${gate}px">תרגול נוסף</div>` : ""}
       ${nodeHtml}
     </div>`;
-  home.querySelectorAll(".path-circle").forEach(b => b.onclick = () => goToStage(Number(b.dataset.stage)));
+  home.querySelectorAll("[data-stage]").forEach(b => b.onclick = () => goToStage(Number(b.dataset.stage)));
 }
+// The road is drawn in pixels, so a new width needs a new map.
+let mapWidth = innerWidth;
+window.addEventListener("resize", () => {
+  if (innerWidth === mapWidth) return;
+  mapWidth = innerWidth;
+  if (!document.getElementById("homeView").hidden) renderHome();
+});
 
 function goHome() {
   if (history.state && history.state.fromHome) return history.back();
