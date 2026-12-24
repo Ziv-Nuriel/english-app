@@ -286,7 +286,8 @@
           "bg": "#dcd9fb"
         }
       },
-      "callVoice": "Charon"
+      "callVoice": "Charon",
+      "previewSpeed": 1.1
     }
   ],
   "stages": [

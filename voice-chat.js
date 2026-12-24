@@ -77,7 +77,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
   .vc-person:focus-visible { outline: 3px solid var(--highlight); outline-offset: 2px; }
   .vc-person .vc-avatar { width: 3rem; height: 3rem; }
   .vc-person b { font-size: .92rem; }
-  .vc-person small { font-size: .78rem; color: var(--ink-soft); }
+  .vc-person .vc-flag { margin: .15rem 0 .1rem; }
   .vc-card { border: 1px solid var(--rule); border-radius: 18px; padding: 1.1rem; margin-bottom: .8rem; min-height: 19rem; }
   .vc-top { display: flex; align-items: center; gap: 1rem; }
   .vc-top .vc-info { flex: 1; min-width: 0; }
@@ -265,7 +265,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
   async function playSample(id) {
     stopSample();
     const mine = preview = { audio: null };
-    const name = ui.topics.accents.find(a => a.id === id).contact.name;
+    const accent = ui.topics.accents.find(a => a.id === id), name = accent.contact.name;
     setStatus(`טוען את הקול של ${name}…`);
     try {
       const res = await fetch("api/accent-sample?accent=" + encodeURIComponent(id));
@@ -273,7 +273,7 @@ registerProcessor("pcm-capture", PcmCapture);`;
       const url = URL.createObjectURL(await res.blob());
       if (preview !== mine || s) { URL.revokeObjectURL(url); return; }
       mine.audio = new Audio(url);
-      mine.audio.playbackRate = PLAYBACK_SPEED; // same pace as the conversation (pitch is kept)
+      mine.audio.playbackRate = accent.previewSpeed || PLAYBACK_SPEED; // the conversation's pace unless set (pitch is kept)
       mine.audio.onended = () => {
         URL.revokeObjectURL(url);
         if (preview === mine) { preview = null; setStatus(READY); }
@@ -299,8 +299,8 @@ registerProcessor("pcm-capture", PcmCapture);`;
     const chosen = ui.topics.accents.find(a => a.id === prefs.accent), c = ui.contact = chosen.contact;
     const off = s ? " disabled" : "";
     ui.accents.innerHTML = ui.topics.accents.map(a =>
-      `<button class="vc-person${a === chosen ? " active" : ""}" data-accent="${a.id}" aria-pressed="${a === chosen}"${off}>
-        <span class="vc-avatar">${portrait(a.contact)}</span><b>${a.contact.name}</b><small>${a.label}</small></button>`
+      `<button class="vc-person${a === chosen ? " active" : ""}" data-accent="${a.id}" aria-pressed="${a === chosen}" aria-label="${a.contact.name}, מבטא ${a.label}"${off}>
+        <span class="vc-avatar">${portrait(a.contact)}</span><b>${a.contact.name}</b>${flag(a.id)}</button>`
     ).join("");
     const stage = ui.topics.stages[ui.opts.stage] || ui.topics.stages[0];
     ui.card.innerHTML = `
@@ -309,7 +309,6 @@ registerProcessor("pcm-capture", PcmCapture);`;
         <div class="vc-info">
           <div class="vc-name"><bdi>${c.name}</bdi>${flag(chosen.id)}</div>
           <div class="vc-about">${c.job} · ${c.age}</div>
-          <div class="vc-about">${c.city} · מבטא ${chosen.label}</div>
         </div>
         <button class="vc-round dial" aria-label="חיוג אל ${c.name}" title="חיוג"${off}>${ICON_PHONE}</button>
       </div>
