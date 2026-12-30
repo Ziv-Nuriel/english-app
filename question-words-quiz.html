@@ -1635,6 +1635,7 @@
 </div>
 
 <script src="voice-chat.js"></script>
+<script src="azure-speech.js"></script>
 <script>
 const stages = [
   {
@@ -3247,6 +3248,10 @@ function render() {
         <div class="speak-status" id="speakStatus">Tap the mic and say the sentence in English</div>
         <div class="heard" id="heard"></div>
       </div>
+      <div class="chat-input-row">
+        <input type="text" class="translate-input" id="speakInput" dir="ltr" autocomplete="off" spellcheck="false" maxlength="300" placeholder="Mic not working? Write here..." />
+        <button class="chat-send" id="speakSend">Check</button>
+      </div>
       <div class="speak-result" id="speakResult"></div>
       <div class="hint" id="hint"></div>
       <div class="footer-row">${backBtn()}<button class="next" id="nextBtn">Next →</button></div>
@@ -3796,7 +3801,7 @@ function renderTranslateQuestion(q) {
 function setupTranslateMic(q, input) {
   const mic = document.getElementById("translateMic");
   if (!mic) return;
-  if (!SpeechRecognitionCtor) { mic.remove(); return; }
+  if (!MIC_SUPPORTED) { mic.remove(); return; }
   attachMic(mic, input, {
     lang: q.direction === "toHebrew" ? "he-IL" : "en-US",
     // Prefer an alternative that matches a correct answer, if the recognizer heard one.
@@ -3899,8 +3904,12 @@ function sampleMaterial(stage, n) {
 // (seen in Chrome 158: "speechstart", then "end" with no result and no error),
 // so the on-device recognizer is used when Chrome has it for the language or
 // can download it (once, on the first tap). Other cases use the online one.
+// Azure comes first where it is available; the browser's recognizer is the backup.
 async function newRecognizer(lang, onStatus) {
+  const azure = await AzureSpeech.create(lang);
+  if (azure) return azure;
   const C = SpeechRecognitionCtor;
+  if (!C) return null;
   const rec = new C();
   rec.lang = lang;
   // Phones keep the plain recognizer, which worked there before the on-device change.
@@ -3919,6 +3928,7 @@ async function newRecognizer(lang, onStatus) {
 }
 
 const MIC_ERRORS = {
+  "azure-failed": "הזיהוי של Azure לא זמין כרגע. לחצו שוב על 🎤 להמשיך עם המיקרופון של הדפדפן, או כתבו.",
   "not-allowed": "צריך לאשר גישה למיקרופון בדפדפן כדי לדבר.",
   "service-not-allowed": "צריך לאשר גישה למיקרופון בדפדפן כדי לדבר.",
   "audio-capture": "לא נמצא מיקרופון — בדקו שהוא מחובר ולא תפוס בתוכנה אחרת.",
@@ -3955,7 +3965,7 @@ function reportMic(trace) {
 // The mic button fills the text box with what was said (English unless opts.lang).
 // opts.pick(alternatives) may choose a better alternative than the first.
 function attachMic(micBtn, input, opts = {}) {
-  if (!SpeechRecognitionCtor) { micBtn.style.display = "none"; return; }
+  if (!MIC_SUPPORTED) { micBtn.style.display = "none"; return; }
   let rec = null;
   let starting = false;
   const say = text => { const hint = document.getElementById("hint"); if (hint) hint.textContent = text; };
@@ -3969,6 +3979,7 @@ function attachMic(micBtn, input, opts = {}) {
     starting = true;
     micBtn.classList.add("listening");
     const r = await newRecognizer(opts.lang || "en-US", say);
+    if (!r) { starting = false; micBtn.classList.remove("listening"); say("המיקרופון לא זמין כרגע — אפשר לכתוב."); return; }
     const stream = await openChosenMic();
     const releaseMic = () => { if (stream) stream.getTracks().forEach(t => t.stop()); };
     starting = false;
@@ -3980,7 +3991,7 @@ function attachMic(micBtn, input, opts = {}) {
     rec.maxAlternatives = rec.processLocally ? 1 : 5;
     let heard = false, failed = false, partial = "";
     // What the recognizer went through, shown when it fails, to see where it stops.
-    const trace = rec.trace = [rec.lang, rec.processLocally ? "local" : "online", stream ? "mic:" + (stream.getAudioTracks()[0].label || "chosen") : "mic:default"];
+    const trace = rec.trace = [rec.lang, rec.isAzure ? "azure" : rec.processLocally ? "local" : "online", stream ? "mic:" + (stream.getAudioTracks()[0].label || "chosen") : "mic:default"];
     if (wasTalking) trace.push("voice-stopped");
     const t0 = Date.now();
     ["start", "audiostart", "soundstart", "speechstart", "speechend", "audioend", "nomatch"]
@@ -4474,6 +4485,7 @@ function renderDialogueQuestion(q, stage, logKey) {
 const SPEAK_MAX_TRIES = 3;
 const SPEAK_PASS = 80;
 const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+const MIC_SUPPORTED = AzureSpeech.available || !!SpeechRecognitionCtor;
 // Hands-free: one tap turns the mic on and it keeps listening between tries
 // and across speaking questions until tapped off.
 let micHandsFree = false;
@@ -4582,7 +4594,9 @@ function speakFeedback(result) {
       }
     });
   }
-  if (result.pron === null) {
+  if (result.typed) {
+    // Nothing was said, so there is no pronunciation to comment on.
+  } else if (result.pron === null) {
     notes.push("הדפדפן הזה לא מחזיר נתוני הגייה, אז הציון מבוסס רק על המילים.");
   } else if (result.accuracy >= 0.4 && result.pron < 0.6) {
     notes.push("ההגייה לא הייתה מספיק ברורה — לחצו 🔊, הקשיבו איך אומרים את המשפט, ונסו שוב לאט ובבירור.");
@@ -4619,6 +4633,9 @@ function renderSpeakQuestion(q) {
   let bestPercent = 0;
   let done = false;
   let recognition = null;
+  let starting = false;
+  const typeInput = document.getElementById("speakInput");
+  const typeBtn = document.getElementById("speakSend");
 
   const skip = document.createElement("button");
   skip.className = "skip-link";
@@ -4629,7 +4646,7 @@ function renderSpeakQuestion(q) {
     if (done) return;
     done = true;
     skip.remove();
-    micBtn.disabled = true;
+    micBtn.disabled = typeInput.disabled = typeBtn.disabled = true;
     micBtn.classList.remove("listening");
     if (recognition) recognition.abort();
     speakScores[key] = bestPercent;
@@ -4649,15 +4666,46 @@ function renderSpeakQuestion(q) {
     finish();
   };
 
-  if (!SpeechRecognitionCtor) {
+  function attempt(alts, typed) {
+    const r = evaluateSpeech(alts, q.answers);
+    r.typed = typed;
+    tries++;
+    bestPercent = Math.max(bestPercent, r.percent);
+    heard.textContent = `You ${typed ? "wrote" : "said"}: "${r.transcript.trim()}"`;
+    const level = r.percent >= SPEAK_PASS ? "good" : r.percent >= 50 ? "mid" : "low";
+    const notes = speakFeedback(r);
+    const pronLine = r.pron === null ? "" : ` · Pronunciation: ${Math.round(r.pron * 100)}%`;
+    result.innerHTML = `
+      <div class="speak-score ${level}">${r.percent}%</div>
+      <div class="speak-breakdown">Words: ${Math.round(r.accuracy * 100)}%${pronLine}</div>
+      <div class="speak-target">${renderDiffWords(r.ops)}</div>
+      ${notes.length ? `<ul class="speak-notes">${notes.map(n => `<li>${escapeHtml(n)}</li>`).join("")}</ul>` : `<div class="speak-notes perfect">מושלם! 🎉</div>`}`;
+    if (r.percent >= SPEAK_PASS) playCorrectSound(); else playWrongSound();
+
+    if (r.percent >= 95 || tries >= SPEAK_MAX_TRIES) { finish(); return; }
+    const left = SPEAK_MAX_TRIES - tries;
+    status.textContent = `Try again to improve your score (${left} ${left === 1 ? "try" : "tries"} left) — or press Next`;
+    nextBtn.classList.add("show");
+  }
+
+  // Typing is the backup when the mic fails.
+  const checkTyped = () => {
+    const text = typeInput.value.trim();
+    if (done || !text) return;
+    attempt([{ transcript: text }], true);
+  };
+  typeBtn.onclick = checkTyped;
+  typeInput.addEventListener("keydown", e => { if (e.key === "Enter") checkTyped(); });
+
+  if (!MIC_SUPPORTED) {
     micBtn.disabled = true;
-    status.innerHTML = "זיהוי דיבור לא נתמך בדפדפן הזה — פתחו את האפליקציה ב-Chrome או Edge.";
+    status.innerHTML = "זיהוי דיבור לא נתמך בדפדפן הזה — כתבו את המשפט, או פתחו את האפליקציה ב-Chrome או Edge.";
     return;
   }
 
   micBtn.onclick = () => {
     if (done) return;
-    if (recognition || micHandsFree) {
+    if (recognition || starting || micHandsFree) {
       micHandsFree = false;
       if (recognition) recognition.stop();
       else micBtn.classList.remove("listening");
@@ -4667,44 +4715,44 @@ function renderSpeakQuestion(q) {
     startListening();
   };
 
-  function startListening() {
-    if (done || recognition || !micBtn.isConnected) return;
-    recognition = new SpeechRecognitionCtor();
+  async function startListening() {
+    if (done || recognition || starting || !micBtn.isConnected) return;
+    starting = true;
+    micBtn.classList.add("listening");
+    const azure = await AzureSpeech.create("en-US");
+    const stream = azure ? await openChosenMic() : null;
+    const releaseMic = () => { if (stream) stream.getTracks().forEach(t => t.stop()); };
+    starting = false;
+    // Turned off, answered or left while the mic was being prepared.
+    if (done || !micHandsFree || !micBtn.isConnected) { releaseMic(); micBtn.classList.remove("listening"); return; }
+    if (!azure && !SpeechRecognitionCtor) {
+      micHandsFree = false;
+      micBtn.classList.remove("listening");
+      status.textContent = "המיקרופון לא זמין כרגע — אפשר לכתוב את המשפט.";
+      return;
+    }
+    recognition = azure || new SpeechRecognitionCtor();
     recognition.lang = "en-US";
     recognition.interimResults = false;
     recognition.maxAlternatives = 5;
 
-    recognition.onresult = e => {
-      const alts = Array.from(e.results[0]).map(a => ({ transcript: a.transcript, confidence: a.confidence }));
-      const r = evaluateSpeech(alts, q.answers);
-      tries++;
-      bestPercent = Math.max(bestPercent, r.percent);
-      heard.textContent = `You said: "${r.transcript.trim()}"`;
-      const level = r.percent >= SPEAK_PASS ? "good" : r.percent >= 50 ? "mid" : "low";
-      const notes = speakFeedback(r);
-      const pronLine = r.pron === null ? "" : ` · Pronunciation: ${Math.round(r.pron * 100)}%`;
-      result.innerHTML = `
-        <div class="speak-score ${level}">${r.percent}%</div>
-        <div class="speak-breakdown">Words: ${Math.round(r.accuracy * 100)}%${pronLine}</div>
-        <div class="speak-target">${renderDiffWords(r.ops)}</div>
-        ${notes.length ? `<ul class="speak-notes">${notes.map(n => `<li>${n}</li>`).join("")}</ul>` : `<div class="speak-notes perfect">מושלם! 🎉</div>`}`;
-      if (r.percent >= SPEAK_PASS) playCorrectSound(); else playWrongSound();
-
-      if (r.percent >= 95 || tries >= SPEAK_MAX_TRIES) { finish(); return; }
-      const left = SPEAK_MAX_TRIES - tries;
-      status.textContent = `Try again to improve your score (${left} ${left === 1 ? "try" : "tries"} left) — or press Next`;
-      nextBtn.classList.add("show");
-    };
+    recognition.onresult = e =>
+      attempt(Array.from(e.results[0]).map(a => ({ transcript: a.transcript, confidence: a.confidence })), false);
     recognition.onerror = e => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
         micHandsFree = false;
         status.textContent = "צריך לאשר גישה למיקרופון בדפדפן כדי לתרגל דיבור.";
-      } else if (e.error === "no-speech" && micHandsFree) {
+      } else if (e.error === "azure-failed") {
+        if (SpeechRecognitionCtor) return; // hands-free restarts with the browser's recognizer
+        micHandsFree = false;
+        status.textContent = "המיקרופון לא זמין כרגע — אפשר לכתוב את המשפט.";
+      } else if (e.error === "no-speech" && micHandsFree && !azure) {
         // Silence timeout — onend restarts listening.
       } else if (e.error === "network") {
         micHandsFree = false;
         status.textContent = "זיהוי הדיבור צריך חיבור לאינטרנט.";
       } else if (e.error === "no-speech") {
+        micHandsFree = false; // with Azure, listening to silence uses up the free hours
         status.textContent = "Didn't hear anything — tap the mic and try again.";
       } else if (e.error !== "aborted") {
         micHandsFree = false;
@@ -4713,6 +4761,7 @@ function renderSpeakQuestion(q) {
     };
     recognition.onend = () => {
       recognition = null;
+      releaseMic();
       if (micHandsFree && !done && micBtn.isConnected) {
         // Short pause so the feedback sound isn't picked up as speech.
         setTimeout(startListening, MIC_RESTART_DELAY);
@@ -4723,11 +4772,13 @@ function renderSpeakQuestion(q) {
     };
 
     try {
-      recognition.start();
-      micBtn.classList.add("listening");
+      const track = stream && stream.getAudioTracks()[0];
+      if (track) recognition.start(track); else recognition.start();
       if (!tries) status.textContent = "Listening… (tap the mic to turn it off)";
     } catch (e) {
       recognition = null;
+      releaseMic();
+      micBtn.classList.remove("listening");
     }
   }
 

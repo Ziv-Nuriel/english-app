@@ -142,6 +142,34 @@ function geminiKey() {
   return process.env.GEMINI_API_KEY || "";
 }
 
+// --- Azure Speech: short-lived tokens --------------------------------------
+// The browser never sees AZURE_SPEECH_KEY. It gets a token that works for
+// 10 minutes and only for the Speech service.
+function envValue(name) {
+  try {
+    const match = fs.readFileSync(ENV_FILE, "utf8").match(new RegExp(`^[ \\t]*${name}[ \\t]*=[ \\t]*["']?([^"'\\r\\n]*)`, "m"));
+    if (match && match[1].trim()) return match[1].trim();
+  } catch (e) {}
+  return process.env[name] || "";
+}
+async function handleSpeechToken(req, res) {
+  const send = (status, body) => {
+    res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    res.end(JSON.stringify(body));
+  };
+  if (req.method !== "POST") return send(405, { error: "Use POST" });
+  if (!ALLOWED_ORIGINS.includes(req.headers.origin)) return send(403, { error: "Forbidden origin" });
+  const key = envValue("AZURE_SPEECH_KEY"), region = envValue("AZURE_SPEECH_REGION").toLowerCase();
+  if (!key || !/^[a-z0-9]{3,30}$/.test(region)) return send(503, { error: "Fill in AZURE_SPEECH_KEY and AZURE_SPEECH_REGION in the .env file" });
+  const resp = await fetch(`https://${region}.api.cognitive.microsoft.com/sts/v1.0/issueToken`, {
+    method: "POST",
+    headers: { "Ocp-Apim-Subscription-Key": key },
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!resp.ok) return send(502, { error: "Azure refused the key: " + resp.status });
+  send(200, { token: await resp.text(), region });
+}
+
 async function handleLiveToken(req, res) {
   const send = (status, body) => {
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
@@ -865,6 +893,13 @@ if (require.main === module) http.createServer((req, res) => {
     handleUnseen(req, res).catch(err => {
       res.writeHead(500, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ error: String(err) }));
+    });
+    return;
+  }
+  if (req.url.split("?")[0] === "/api/speech-token") {
+    handleSpeechToken(req, res).catch(() => {
+      if (!res.headersSent) res.writeHead(502, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "Azure Speech is not reachable" }));
     });
     return;
   }
