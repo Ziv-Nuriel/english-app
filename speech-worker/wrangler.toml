@@ -1,0 +1,10 @@
+# Gives the phone a 10-minute Azure Speech token. Deploy: npx wrangler deploy (in this folder)
+# Secrets, set with "npx wrangler secret put": AZURE_SPEECH_KEY, ACCESS_CODE
+name = "english-app-speech"
+main = "index.js"
+compatibility_date = "2026-08-01"
+workers_dev = true
+
+[vars]
+AZURE_SPEECH_REGION = "swedencentral"
+ALLOWED_ORIGIN = "https://ziv-nuriel.github.io"

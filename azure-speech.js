@@ -4,8 +4,14 @@
 // AzureSpeech.create(lang) resolves to null when Azure can't be used, and the
 // caller then uses the browser's own recognizer.
 const AzureSpeech = (() => {
-  // Only the local server has the key; the GitHub Pages site has no server.
-  const TOKEN_URL = ["localhost", "127.0.0.1"].includes(location.hostname) ? "/api/speech-token" : "";
+  // The computer uses the local server. The GitHub Pages site has no server, so
+  // it asks the Worker in speech-worker/, which wants the learner's personal code.
+  const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+  const WORKER_URL = "https://english-app-speech.speech-worker.workers.dev/";
+  const TOKEN_URL = LOCAL ? "/api/speech-token" : WORKER_URL;
+  const CODE_KEY = "azureSpeechCode";
+  const savedCode = () => { try { return localStorage.getItem(CODE_KEY) || ""; } catch (e) { return ""; } };
+  const usable = () => !!TOKEN_URL && (LOCAL || !!savedCode());
   const TOKEN_REUSE_MS = 8 * 60 * 1000;
   const RETRY_AFTER_MS = 10 * 60 * 1000; // after a failure, how long the browser mic is used
   const NO_SPEECH_MS = 10 * 1000;        // silence also counts against the free hours
@@ -27,8 +33,12 @@ const AzureSpeech = (() => {
 
   async function getToken() {
     if (token && Date.now() - token.at < TOKEN_REUSE_MS) return token;
-    const resp = await fetch(TOKEN_URL, { method: "POST", signal: AbortSignal.timeout(5000) });
-    if (!resp.ok) throw new Error("token " + resp.status);
+    const resp = await fetch(TOKEN_URL, {
+      method: "POST",
+      headers: LOCAL ? {} : { "x-app-code": savedCode() },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!resp.ok) throw Object.assign(new Error("token " + resp.status), { status: resp.status });
     return (token = { ...(await resp.json()), at: Date.now() });
   }
 
@@ -103,6 +113,12 @@ const AzureSpeech = (() => {
     }
     fail(details) {
       if (this.ended) return;
+      // The learner refused the mic: nothing is wrong with Azure.
+      if (/NotAllowedError|Permission denied/i.test(String(details))) {
+        this.emit("error", { error: "not-allowed" });
+        this.finish();
+        return;
+      }
       markBroken();
       this.emit("error", { error: "azure-failed", message: String(details || "") });
       this.finish();
@@ -132,7 +148,7 @@ const AzureSpeech = (() => {
 
   return {
     async create(lang) {
-      if (!TOKEN_URL || Date.now() < brokenUntil) return null;
+      if (!usable() || Date.now() < brokenUntil) return null;
       try {
         const [sdk, tok] = await Promise.all([loadSdk(), getToken()]);
         return new Recognizer(sdk, tok, lang);
@@ -141,6 +157,23 @@ const AzureSpeech = (() => {
         return null;
       }
     },
-    available: !!TOKEN_URL
+    get available() { return usable(); },
+    needsCode: !LOCAL && !!TOKEN_URL,
+    hasCode: () => !!savedCode(),
+    // Saves the code only if it works. Returns "ok", "wrong" or "failed".
+    async setCode(code) {
+      const before = savedCode();
+      const put = c => { try { c ? localStorage.setItem(CODE_KEY, c) : localStorage.removeItem(CODE_KEY); } catch (e) {} };
+      token = null;
+      put(code.trim());
+      try {
+        await getToken();
+        brokenUntil = 0;
+        return "ok";
+      } catch (e) {
+        put(before);
+        return e.status === 401 ? "wrong" : "failed";
+      }
+    }
   };
 })();

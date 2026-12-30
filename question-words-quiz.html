@@ -1611,6 +1611,14 @@
     <label><input type="checkbox" id="setEffects"> צלילי נכון / לא נכון</label>
     <label><input type="checkbox" id="setDark"> 🌙 מצב כהה</label>
     <small>השיחה הקולית בזמן אמת לא מושפעת מההשתקה.</small>
+    <div id="micCodeBox" hidden>
+      <label for="micCode">🎤 קוד למיקרופון של Microsoft</label>
+      <div class="chat-input-row">
+        <input type="text" class="translate-input" id="micCode" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" />
+        <button class="chat-send" id="micCodeSave">שמירה</button>
+      </div>
+      <small id="micCodeStatus"></small>
+    </div>
   </div>
   <div id="homeView" hidden></div>
 
@@ -2411,6 +2419,21 @@ document.getElementById("settingsBtn").onclick = () => {
   panel.hidden = !panel.hidden;
   document.getElementById("settingsBtn").setAttribute("aria-expanded", String(!panel.hidden));
 };
+// On the phone site the Azure mic needs the personal code, once per device.
+if (AzureSpeech.needsCode) {
+  const status = document.getElementById("micCodeStatus");
+  const show = () => { status.textContent = AzureSpeech.hasCode() ? "✓ המיקרופון של Microsoft פעיל במכשיר הזה." : "בלי קוד, האתר משתמש במיקרופון של הדפדפן."; };
+  document.getElementById("micCodeBox").hidden = false;
+  show();
+  document.getElementById("micCodeSave").onclick = async () => {
+    const input = document.getElementById("micCode");
+    if (!input.value.trim()) return;
+    status.textContent = "⏳ בודק...";
+    const r = await AzureSpeech.setCode(input.value);
+    if (r === "ok") { input.value = ""; show(); }
+    else status.textContent = r === "wrong" ? "הקוד לא נכון, נסו שוב." : "לא הצלחתי לבדוק את הקוד. בדקו את החיבור לאינטרנט ונסו שוב.";
+  };
+}
 document.getElementById("setMuted").onchange = e => { settings.muted = e.target.checked; saveSettings(); };
 document.getElementById("setEffects").onchange = e => { settings.effects = e.target.checked; saveSettings(); };
 // Dark mode: light is the default; the choice is shared by every page of the site.
@@ -3906,6 +3929,7 @@ function sampleMaterial(stage, n) {
 // can download it (once, on the first tap). Other cases use the online one.
 // Azure comes first where it is available; the browser's recognizer is the backup.
 async function newRecognizer(lang, onStatus) {
+  if (AzureSpeech.available) onStatus("⏳ מתחבר למיקרופון...");
   const azure = await AzureSpeech.create(lang);
   if (azure) return azure;
   const C = SpeechRecognitionCtor;
