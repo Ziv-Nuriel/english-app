@@ -7,3 +7,4 @@ local/podcast-audio/
 local/mic-log.txt
 local/say-cache/
 .env*
+local/friend-links.txt

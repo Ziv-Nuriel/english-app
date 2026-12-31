@@ -1,5 +1,6 @@
 # Gives the phone a 10-minute Azure Speech token. Deploy: npx wrangler deploy (in this folder)
-# Secrets, set with "npx wrangler secret put": AZURE_SPEECH_KEY, ACCESS_CODE
+# Secrets, set with "npx wrangler secret put": AZURE_SPEECH_KEY, ACCESS_CODE,
+# FRIEND_CODES (uploaded by local/friends.js)
 name = "english-app-speech"
 main = "index.js"
 compatibility_date = "2026-08-01"
@@ -8,3 +9,12 @@ workers_dev = true
 [vars]
 AZURE_SPEECH_REGION = "swedencentral"
 ALLOWED_ORIGIN = "https://ziv-nuriel.github.io"
+FRIEND_MINUTES = "20" # speech per friend per month
+
+[[durable_objects.bindings]]
+name = "USAGE"
+class_name = "Usage"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Usage"]

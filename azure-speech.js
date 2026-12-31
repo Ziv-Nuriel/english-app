@@ -10,16 +10,21 @@ const AzureSpeech = (() => {
   const WORKER_URL = "https://english-app-speech.speech-worker.workers.dev/";
   const TOKEN_URL = LOCAL ? "/api/speech-token" : WORKER_URL;
   const CODE_KEY = "azureSpeechCode";
-  const savedCode = () => { try { return localStorage.getItem(CODE_KEY) || ""; } catch (e) { return ""; } };
+  const USED_KEY = "azureSpeechUsed"; // seconds not reported yet
+  const MIN_LEFT = 5;                 // seconds; less than this counts as used up
+  const memory = {};                  // when the browser blocks localStorage
+  const read = k => { try { return localStorage.getItem(k) || memory[k] || ""; } catch (e) { return memory[k] || ""; } };
+  const write = (k, v) => { memory[k] = v; try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+  const savedCode = () => read(CODE_KEY);
+  let sdkReady = null;
+  let token = null;
+  let brokenUntil = 0;
   const usable = () => !!TOKEN_URL && (LOCAL || !!savedCode());
   const TOKEN_REUSE_MS = 8 * 60 * 1000;
   const RETRY_AFTER_MS = 10 * 60 * 1000; // after a failure, how long the browser mic is used
   const NO_SPEECH_MS = 10 * 1000;        // silence also counts against the free hours
   const MAX_LISTEN_MS = 45 * 1000;
   const PAUSE_MS = 1200;                 // learners pause between words
-  let sdkReady = null;
-  let token = null;
-  let brokenUntil = 0;
 
   function loadSdk() {
     return sdkReady || (sdkReady = new Promise((resolve, reject) => {
@@ -32,15 +37,53 @@ const AzureSpeech = (() => {
   }
 
   async function getToken() {
-    if (token && Date.now() - token.at < TOKEN_REUSE_MS) return token;
-    const resp = await fetch(TOKEN_URL, {
-      method: "POST",
-      headers: LOCAL ? {} : { "x-app-code": savedCode() },
-      signal: AbortSignal.timeout(5000)
-    });
+    if (token && Date.now() - token.at < TOKEN_REUSE_MS && !(token.left !== null && token.left < MIN_LEFT)) return token;
+    token = null;
+    const resp = await ask("");
     if (!resp.ok) throw Object.assign(new Error("token " + resp.status), { status: resp.status });
-    return (token = { ...(await resp.json()), at: Date.now() });
+    return (token = { left: null, ...(await resp.json()), at: Date.now() });
   }
+
+  // Every request also reports the seconds used since the last one. If it does
+  // not arrive, they stay saved on the device and go with the next request.
+  async function ask(path) {
+    if (LOCAL) return fetch(TOKEN_URL, { method: "POST", signal: AbortSignal.timeout(5000) });
+    const headers = { "x-app-code": savedCode() };
+    const used = Number(read(USED_KEY)) || 0;
+    if (used) { headers["x-app-used"] = String(used); write(USED_KEY, ""); }
+    const giveBack = () => { if (used) write(USED_KEY, String(Math.round(10 * ((Number(read(USED_KEY)) || 0) + used)) / 10)); };
+    try {
+      const resp = await fetch(TOKEN_URL + path, { method: "POST", headers, keepalive: true, signal: AbortSignal.timeout(5000) });
+      if (resp.status >= 500) giveBack();
+      return resp;
+    } catch (e) { giveBack(); throw e; }
+  }
+
+  // Only codes with a monthly limit are counted.
+  function addUsed(tok, seconds) {
+    if (tok.left === null || !(seconds > 0)) return;
+    tok.left -= seconds;
+    write(USED_KEY, String(Math.round(10 * ((Number(read(USED_KEY)) || 0) + seconds)) / 10));
+    ask("used").then(r => r.ok ? r.json() : null).then(b => { if (b && b.left !== null) tok.left = Math.min(tok.left, b.left); }).catch(() => {});
+  }
+
+  function useCode(code) {
+    token = null;
+    brokenUntil = 0;
+    write(USED_KEY, "");
+    write(CODE_KEY, code);
+  }
+
+  // A personal link ends with #mic=<code>: the code is saved on the device and
+  // taken out of the address.
+  function takeCodeFromLink() {
+    const m = /^#mic=([a-z0-9]{8,40})$/i.exec(location.hash);
+    if (!m) return;
+    history.replaceState(history.state, "", location.pathname + location.search);
+    if (!LOCAL && m[1] !== savedCode()) useCode(m[1]);
+  }
+  takeCodeFromLink();
+  window.addEventListener("hashchange", takeCodeFromLink);
 
   // Phones: the page opens the mic itself, right in the tap, instead of leaving
   // it to the SDK. What is said while Azure is still connecting is kept, and the
@@ -124,6 +167,7 @@ const AzureSpeech = (() => {
     }
     listen(track) {
       const S = this.sdk;
+      this.listenedFrom = Date.now();
       const config = S.SpeechConfig.fromAuthorizationToken(this.tok.token, this.tok.region);
       config.speechRecognitionLanguage = this.lang;
       config.outputFormat = S.OutputFormat.Detailed;
@@ -167,6 +211,8 @@ const AzureSpeech = (() => {
         this.finish();
       }, NO_SPEECH_MS));
       this.timers.push(setTimeout(() => this.stop(), MAX_LISTEN_MS));
+      // The month's minutes end now: keep what was said, or let the browser's recognizer take over.
+      if (this.tok.left !== null) this.timers.push(setTimeout(() => spoke ? this.stop() : this.fail("minutes used up"), this.tok.left * 1000));
       rec.startContinuousRecognitionAsync(() => {
         if (this.ended) return;
         this.started = true;
@@ -202,6 +248,7 @@ const AzureSpeech = (() => {
       this.ended = true;
       this.timers.forEach(clearTimeout);
       if (this.mic) this.mic.close();
+      if (this.listenedFrom) addUsed(this.tok, this.mic ? this.mic.count / 10 : (Date.now() - this.listenedFrom) / 1000);
       const rec = this.rec;
       if (rec) {
         const close = () => { try { rec.close(); } catch (e) {} };
@@ -229,21 +276,19 @@ const AzureSpeech = (() => {
     get available() { return usable(); },
     needsCode: !LOCAL && !!TOKEN_URL,
     hasCode: () => !!savedCode(),
-    removeCode() { token = null; try { localStorage.removeItem(CODE_KEY); } catch (e) {} },
-    // Saves the code only if it works. Returns "ok", "wrong" or "failed".
+    removeCode() { useCode(""); },
+    // For the settings: { state: "ok" | "wrong" | "used-up" | "failed", left }
+    async check() {
+      try { return { state: "ok", left: (await getToken()).left }; }
+      catch (e) { return { state: e.status === 401 ? "wrong" : e.status === 429 ? "used-up" : "failed" }; }
+    },
+    // Saves the code only if it is a real one. Returns the state from check().
     async setCode(code) {
       const before = savedCode();
-      const put = c => { try { c ? localStorage.setItem(CODE_KEY, c) : localStorage.removeItem(CODE_KEY); } catch (e) {} };
-      token = null;
-      put(code.trim());
-      try {
-        await getToken();
-        brokenUntil = 0;
-        return "ok";
-      } catch (e) {
-        put(before);
-        return e.status === 401 ? "wrong" : "failed";
-      }
+      useCode(code.trim());
+      const { state } = await this.check();
+      if (state === "wrong" || state === "failed") useCode(before);
+      return state;
     }
   };
 })();
