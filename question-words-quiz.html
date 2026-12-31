@@ -1618,6 +1618,7 @@
         <button class="chat-send" id="micCodeSave">שמירה</button>
       </div>
       <small id="micCodeStatus"></small>
+      <button class="skip-link" id="micCodeRemove">הסרת הקוד וחזרה למיקרופון של הדפדפן</button>
     </div>
   </div>
   <div id="homeView" hidden></div>
@@ -1643,7 +1644,7 @@
 </div>
 
 <script src="voice-chat.js"></script>
-<script src="azure-speech.js"></script>
+<script src="azure-speech.js?v=2"></script>
 <script>
 const stages = [
   {
@@ -2422,7 +2423,8 @@ document.getElementById("settingsBtn").onclick = () => {
 // On the phone site the Azure mic needs the personal code, once per device.
 if (AzureSpeech.needsCode) {
   const status = document.getElementById("micCodeStatus");
-  const show = () => { status.textContent = AzureSpeech.hasCode() ? "✓ המיקרופון של Microsoft פעיל במכשיר הזה." : "בלי קוד, האתר משתמש במיקרופון של הדפדפן."; };
+  const show = () => { status.textContent = AzureSpeech.hasCode() ? "✓ המיקרופון של Microsoft פעיל במכשיר הזה." : "בלי קוד, האתר משתמש במיקרופון של הדפדפן."; document.getElementById("micCodeRemove").hidden = !AzureSpeech.hasCode(); };
+  document.getElementById("micCodeRemove").onclick = () => { AzureSpeech.removeCode(); show(); };
   document.getElementById("micCodeBox").hidden = false;
   show();
   document.getElementById("micCodeSave").onclick = async () => {
@@ -4007,13 +4009,13 @@ function attachMic(micBtn, input, opts = {}) {
     const stream = await openChosenMic();
     const releaseMic = () => { if (stream) stream.getTracks().forEach(t => t.stop()); };
     starting = false;
-    if (!micBtn.isConnected || input.disabled) { releaseMic(); micBtn.classList.remove("listening"); return; }
+    if (!micBtn.isConnected || input.disabled) { if (r.isAzure) r.abort(); releaseMic(); micBtn.classList.remove("listening"); return; }
     rec = r;
     // Partial results too: if Chrome never sends a final one, the last partial is used.
     rec.interimResults = true;
     // Several alternatives only from the online recognizer; on-device ones are untested with it.
     rec.maxAlternatives = rec.processLocally ? 1 : 5;
-    let heard = false, failed = false, partial = "";
+    let heard = false, failed = false, azureFailed = false, partial = "";
     // What the recognizer went through, shown when it fails, to see where it stops.
     const trace = rec.trace = [rec.lang, rec.isAzure ? "azure" : rec.processLocally ? "local" : "online", stream ? "mic:" + (stream.getAudioTracks()[0].label || "chosen") : "mic:default"];
     if (wasTalking) trace.push("voice-stopped");
@@ -4041,6 +4043,8 @@ function attachMic(micBtn, input, opts = {}) {
       trace.push("error:" + e.error);
       if (e.error === "aborted") return;
       failed = true;
+      if (rec && rec.isAzure) trace.push(rec.diag());
+      if (e.error === "azure-failed") { azureFailed = true; trace.push(String(e.message).slice(0, 120)); }
       sayHtml(escapeHtml(MIC_ERRORS[e.error] || (e.error === "no-speech" ? "לא שמעתי כלום — לחצו על 🎤 ונסו שוב." : "משהו השתבש — לחצו על 🎤 ונסו שוב.")) + traceLine());
     };
     rec.onend = () => {
@@ -4054,6 +4058,8 @@ function attachMic(micBtn, input, opts = {}) {
         input.value = (opts.pick && opts.pick([partial])) || partial;
         input.focus();
       }
+      // Azure failed before hearing anything: go on with the browser's recognizer.
+      if (azureFailed && !heard && SpeechRecognitionCtor && micBtn.isConnected && !input.disabled) { micBtn.onclick(); return; }
       if (heard) say("");
       else if (!failed) sayHtml("לא הצלחתי להבין — לחצו על 🎤 ונסו שוב, או כתבו." + traceLine());
     };
@@ -4748,7 +4754,7 @@ function renderSpeakQuestion(q) {
     const releaseMic = () => { if (stream) stream.getTracks().forEach(t => t.stop()); };
     starting = false;
     // Turned off, answered or left while the mic was being prepared.
-    if (done || !micHandsFree || !micBtn.isConnected) { releaseMic(); micBtn.classList.remove("listening"); return; }
+    if (done || !micHandsFree || !micBtn.isConnected) { if (azure) azure.abort(); releaseMic(); micBtn.classList.remove("listening"); return; }
     if (!azure && !SpeechRecognitionCtor) {
       micHandsFree = false;
       micBtn.classList.remove("listening");

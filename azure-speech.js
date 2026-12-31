@@ -42,11 +42,63 @@ const AzureSpeech = (() => {
     return (token = { ...(await resp.json()), at: Date.now() });
   }
 
+  // Phones: the page opens the mic itself, right in the tap, instead of leaving
+  // it to the SDK. What is said while Azure is still connecting is kept, and the
+  // sound level tells a dead mic from a quiet learner.
+  const RATE = 16000;
+  const DEAD_MIC_MS = 3000;
+  const CAPTURE = `registerProcessor("azure-capture", class extends AudioWorkletProcessor {
+    constructor() { super(); this.buf = new Int16Array(1600); this.n = 0; }
+    process(inputs) {
+      const ch = inputs[0][0];
+      if (ch) for (let i = 0; i < ch.length; i++) {
+        this.buf[this.n++] = Math.max(-1, Math.min(1, ch[i])) * 32767;
+        if (this.n === this.buf.length) { this.port.postMessage(this.buf.slice().buffer); this.n = 0; }
+      }
+      return true;
+    }
+  })`;
+  class PhoneMic {
+    constructor() {
+      this.chunks = []; this.sink = null; this.count = 0; this.peak = 0; this.closed = false;
+      this.ctx = new AudioContext({ sampleRate: RATE });
+      this.ctx.resume().catch(() => {});
+      this.ready = this.open();
+      this.ready.catch(() => {});
+    }
+    async open() {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      this.stream = stream;
+      if (this.closed) { this.stopTracks(); return; }
+      const url = URL.createObjectURL(new Blob([CAPTURE], { type: "text/javascript" }));
+      try { await this.ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+      if (this.closed) return;
+      this.node = new AudioWorkletNode(this.ctx, "azure-capture");
+      this.node.port.onmessage = e => {
+        if (this.closed) return;
+        this.count++;
+        for (const v of new Int16Array(e.data)) if (Math.abs(v) > this.peak) this.peak = Math.abs(v);
+        if (this.sink) this.sink.write(e.data); else this.chunks.push(e.data);
+      };
+      this.ctx.createMediaStreamSource(stream).connect(this.node).connect(this.ctx.destination); // its output is silent
+    }
+    pipe(sink) { this.chunks.forEach(c => sink.write(c)); this.chunks = []; this.sink = sink; }
+    stopTracks() { if (this.stream) this.stream.getTracks().forEach(t => t.stop()); }
+    close() {
+      if (this.closed) return;
+      this.closed = true;
+      this.stopTracks();
+      this.ctx.close().catch(() => {});
+    }
+    info() { return `ctx:${this.ctx.state} chunks:${this.count} peak:${this.peak}`; }
+  }
+
   function markBroken() { token = null; brokenUntil = Date.now() + RETRY_AFTER_MS; }
 
   class Recognizer extends EventTarget {
-    constructor(sdk, tok, lang) {
+    constructor(sdk, tok, lang, mic) {
       super();
+      this.mic = mic; // PhoneMic, or null on a computer
       this.isAzure = true;
       this.lang = lang;
       this.sdk = sdk;
@@ -67,12 +119,23 @@ const AzureSpeech = (() => {
       this.emit("result", { results: [result], resultIndex: 0 });
     }
     start(track) {
+      if (!this.mic) return this.listen(track);
+      this.mic.ready.then(() => { if (!this.ended) this.listen(); }, err => this.fail(err));
+    }
+    listen(track) {
       const S = this.sdk;
       const config = S.SpeechConfig.fromAuthorizationToken(this.tok.token, this.tok.region);
       config.speechRecognitionLanguage = this.lang;
       config.outputFormat = S.OutputFormat.Detailed;
       config.setProperty(S.PropertyId.Speech_SegmentationSilenceTimeoutMs, String(PAUSE_MS));
-      const audio = track ? S.AudioConfig.fromStreamInput(new MediaStream([track])) : S.AudioConfig.fromDefaultMicrophoneInput();
+      let push = null;
+      if (this.mic) {
+        push = S.AudioInputStream.createPushStream(S.AudioStreamFormat.getWaveFormatPCM(RATE, 16, 1));
+        this.mic.pipe(push);
+        // Nothing but zeros comes in: the browser's recognizer takes over.
+        this.timers.push(setTimeout(() => { if (!this.mic.peak) this.fail("dead mic"); }, DEAD_MIC_MS));
+      }
+      const audio = push ? S.AudioConfig.fromStreamInput(push) : track ? S.AudioConfig.fromStreamInput(new MediaStream([track])) : S.AudioConfig.fromDefaultMicrophoneInput();
       const rec = this.rec = new S.SpeechRecognizer(config, audio);
       let spoke = false;
       const speech = () => { if (!spoke) { spoke = true; this.emit("speechstart"); } };
@@ -99,6 +162,7 @@ const AzureSpeech = (() => {
       rec.sessionStopped = () => this.finish();
       this.timers.push(setTimeout(() => {
         if (spoke || this.ended) return;
+        if (this.mic) markBroken(); // on a phone, the next try uses the browser's recognizer
         this.emit("error", { error: "no-speech" });
         this.finish();
       }, NO_SPEECH_MS));
@@ -130,12 +194,14 @@ const AzureSpeech = (() => {
       if (this.started) this.flush();
       this.timers.push(setTimeout(() => this.finish(), 3000));
     }
+    diag() { return this.mic ? this.mic.info() : ""; }
     flush() { this.rec.stopContinuousRecognitionAsync(() => this.finish(), () => this.finish()); }
     abort() { this.finish(); }
     finish() {
       if (this.ended) return;
       this.ended = true;
       this.timers.forEach(clearTimeout);
+      if (this.mic) this.mic.close();
       const rec = this.rec;
       if (rec) {
         const close = () => { try { rec.close(); } catch (e) {} };
@@ -149,10 +215,13 @@ const AzureSpeech = (() => {
   return {
     async create(lang) {
       if (!usable() || Date.now() < brokenUntil) return null;
+      let mic = null;
       try {
+        if (IS_MOBILE) mic = new PhoneMic(); // before any await, so it is still inside the tap
         const [sdk, tok] = await Promise.all([loadSdk(), getToken()]);
-        return new Recognizer(sdk, tok, lang);
+        return new Recognizer(sdk, tok, lang, mic);
       } catch (e) {
+        if (mic) mic.close(); // the browser's recognizer needs the mic
         markBroken();
         return null;
       }
@@ -160,6 +229,7 @@ const AzureSpeech = (() => {
     get available() { return usable(); },
     needsCode: !LOCAL && !!TOKEN_URL,
     hasCode: () => !!savedCode(),
+    removeCode() { token = null; try { localStorage.removeItem(CODE_KEY); } catch (e) {} },
     // Saves the code only if it works. Returns "ok", "wrong" or "failed".
     async setCode(code) {
       const before = savedCode();
